@@ -89,8 +89,21 @@ model User {
   owned_projects   Project[]       @relation("ProjectOwner")
   project_members  ProjectMember[]
   acknowledged_alerts Alert[]      @relation("AlertAcknowledger")
+  password_reset_token PasswordResetToken?
 
   @@map("users")
+}
+
+model PasswordResetToken {
+  id         String   @id @default(uuid())
+  user_id    String   @unique
+  token_hash String   @unique
+  expires_at DateTime
+  created_at DateTime @default(now())
+
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@map("password_reset_tokens")
 }
 
 
