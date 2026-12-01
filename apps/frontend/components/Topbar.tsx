@@ -1,172 +1,116 @@
 "use client";
-import { useState, useEffect, useRef } from "react";
-import { Search, User, LogOut, FileText, X, Menu } from "lucide-react";
-import { signOut, useSession } from "next-auth/react";
-import { useRouter } from "next/navigation";
-import { useProfile } from "@/lib/useProfile";
+
+import { useState, useRef, useEffect } from "react";
+import { Menu, Search, Bell, ChevronDown, LogOut, User, Settings, X } from "lucide-react";
+import { useSession, signOut } from "next-auth/react";
 import { sidebarStore } from "@/lib/sidebarStore";
-
-const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
-
-interface SearchResult {
-  id: number;
-  filename: string;
-  snippet: string;
-}
 
 export default function Topbar() {
   const { data: session } = useSession();
-  const { fullName } = useProfile();
-  const router = useRouter();
-
   const [query, setQuery] = useState("");
-  const [results, setResults] = useState<SearchResult[]>([]);
-  const [showResults, setShowResults] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [focused, setFocused] = useState(false);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
 
-  const inputRef = useRef<HTMLInputElement>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
+  const email = session?.user?.email ?? "";
+  const initials = email ? email.slice(0, 2).toUpperCase() : "??";
+  const name = email.split("@")[0] ?? "Utilisateur";
 
-  // Debounce recherche
-  useEffect(() => {
-    if (query.trim().length < 2) {
-      setResults([]);
-      setShowResults(false);
-      return;
-    }
-    const token = (session as { backendToken?: string })?.backendToken;
-    if (!token) return;
-
-    const timer = setTimeout(() => {
-      setLoading(true);
-      fetch(`${API}/search?q=${encodeURIComponent(query.trim())}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      })
-        .then((r) => r.json())
-        .then((data: SearchResult[]) => {
-          setResults(Array.isArray(data) ? data : []);
-          setShowResults(true);
-        })
-        .catch(() => setResults([]))
-        .finally(() => setLoading(false));
-    }, 400);
-
-    return () => clearTimeout(timer);
-  }, [query, session]);
-
-  // Fermer au clic extérieur
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
-        setShowResults(false);
-        setFocused(false);
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setDropdownOpen(false);
       }
     }
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  function handleSelect(result: SearchResult) {
-    setQuery("");
-    setShowResults(false);
-    router.push(`/dashboard/historique?id=${result.id}`);
-  }
-
-  function handleClear() {
-    setQuery("");
-    setResults([]);
-    setShowResults(false);
-    inputRef.current?.focus();
-  }
-
   return (
-    <header className="flex h-16 items-center gap-2 border-b border-slate-200 bg-white px-4 sm:px-6">
-      {/* Hamburger à gauche sur mobile */}
+    <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-slate-200/80 bg-white/95 backdrop-blur px-4 sm:px-6 shadow-sm">
+
+      {/* Hamburger mobile */}
       <button
         onClick={() => sidebarStore.set(true)}
-        className="flex items-center justify-center w-9 h-9 rounded-lg hover:bg-slate-100 text-slate-700 md:hidden shrink-0"
-        aria-label="فتح القائمة"
+        className="flex h-9 w-9 items-center justify-center rounded-xl hover:bg-slate-100 text-slate-600 transition-colors md:hidden shrink-0"
+        aria-label="Ouvrir le menu"
       >
         <Menu size={20} />
       </button>
 
-      {/* بحث */}
-      <div ref={containerRef} className="relative w-full md:w-120 min-w-0" dir="rtl">
-        <div className={`flex items-center gap-2 rounded-xl border px-3 py-2 transition-all ${
-          focused ? "border-amber-400 bg-white shadow-sm" : "border-slate-200 bg-slate-50"
-        }`}>
-          <Search size={16} className={focused ? "text-amber-500" : "text-slate-400"} />
-          <input
-            ref={inputRef}
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onFocus={() => setFocused(true)}
-            placeholder="بحث في القضايا..."
-            className="flex-1 bg-transparent text-sm text-slate-700 placeholder:text-slate-400 outline-none"
-          />
-          {loading && (
-            <div className="w-3.5 h-3.5 border-2 border-amber-400 border-t-transparent rounded-full animate-spin shrink-0" />
-          )}
-          {query && !loading && (
-            <button onClick={handleClear} className="text-slate-400 hover:text-slate-600 shrink-0">
-              <X size={14} />
-            </button>
-          )}
-        </div>
-
-        {/* Dropdown résultats */}
-        {showResults && (
-          <div className="absolute top-full mt-1 w-full bg-white border border-slate-200 rounded-xl shadow-lg z-50 overflow-hidden">
-            {results.length === 0 ? (
-              <div className="px-4 py-3 text-sm text-slate-400 text-center">
-                لا توجد نتائج لـ "{query}"
-              </div>
-            ) : (
-              <>
-                <div className="px-3 py-1.5 text-xs text-slate-400 border-b border-slate-100">
-                  {results.length} نتيجة
-                </div>
-                <ul className="max-h-72 overflow-y-auto">
-                  {results.map((r) => (
-                    <li key={r.id}>
-                      <button
-                        onClick={() => handleSelect(r)}
-                        className="w-full flex items-start gap-3 px-4 py-3 hover:bg-amber-50 transition-colors text-right"
-                      >
-                        <FileText size={15} className="text-amber-400 mt-0.5 shrink-0" />
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium text-slate-800 truncate">{r.filename}</p>
-                          {r.snippet && (
-                            <p className="text-xs text-slate-500 mt-0.5 line-clamp-2">{r.snippet}</p>
-                          )}
-                        </div>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
-          </div>
+      {/* Search */}
+      <div className="flex flex-1 max-w-md items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 transition-all focus-within:border-blue-400 focus-within:bg-white focus-within:ring-2 focus-within:ring-blue-100">
+        <Search size={15} className="shrink-0 text-slate-400" />
+        <input
+          type="text"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Rechercher un serveur, projet..."
+          className="flex-1 bg-transparent text-sm text-slate-700 placeholder:text-slate-400 outline-none"
+        />
+        {query && (
+          <button onClick={() => setQuery("")} className="shrink-0 text-slate-400 hover:text-slate-600">
+            <X size={14} />
+          </button>
         )}
       </div>
 
-      {/* Logout à droite */}
-      <div className="flex items-center gap-2 shrink-0 md:ml-auto">
-        <div className="hidden sm:flex items-center gap-2 rounded-full bg-slate-100 px-2.5 py-1.5 sm:px-3">
-          <User size={16} className="text-slate-600" />
-          <span className="max-w-32 truncate text-sm font-medium text-slate-700 sm:max-w-none">
-            القاضي {fullName ?? ""}
-          </span>
-        </div>
-        <button
-          onClick={() => signOut({ callbackUrl: "/login" })}
-          className="p-2 hover:bg-red-50 rounded-full text-red-500"
-          title="تسجيل الخروج"
-        >
-          <LogOut size={18} />
+      <div className="flex items-center gap-2 ml-auto">
+        {/* Notifications */}
+        <button className="relative flex h-9 w-9 items-center justify-center rounded-xl hover:bg-slate-100 text-slate-600 transition-colors">
+          <Bell size={18} />
+          <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-orange-500 ring-2 ring-white" />
         </button>
+
+        {/* User dropdown */}
+        <div ref={dropdownRef} className="relative">
+          <button
+            onClick={() => setDropdownOpen((prev) => !prev)}
+            className="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 transition-all hover:bg-white hover:border-slate-300 hover:shadow-sm"
+          >
+            <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-blue-700 to-blue-500 text-xs font-bold text-white">
+              {initials}
+            </span>
+            <span className="hidden max-w-28 truncate text-sm font-medium text-slate-700 sm:block">
+              {name}
+            </span>
+            <ChevronDown
+              size={14}
+              className={`text-slate-400 transition-transform duration-200 ${dropdownOpen ? "rotate-180" : ""}`}
+            />
+          </button>
+
+          {dropdownOpen && (
+            <div className="absolute right-0 top-full mt-2 w-52 rounded-2xl border border-slate-200 bg-white shadow-xl shadow-slate-200/60 overflow-hidden z-50">
+              {/* User info */}
+              <div className="px-4 py-3 border-b border-slate-100">
+                <p className="text-xs text-slate-500">Connecté en tant que</p>
+                <p className="text-sm font-semibold text-slate-800 truncate mt-0.5">{email}</p>
+              </div>
+
+              {/* Menu items */}
+              <div className="py-1.5">
+                <button className="flex w-full items-center gap-3 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 transition-colors">
+                  <User size={15} className="text-slate-400" />
+                  Mon profil
+                </button>
+                <button className="flex w-full items-center gap-3 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 transition-colors">
+                  <Settings size={15} className="text-slate-400" />
+                  Paramètres
+                </button>
+              </div>
+
+              <div className="border-t border-slate-100 py-1.5">
+                <button
+                  onClick={() => signOut({ callbackUrl: "/login" })}
+                  className="flex w-full items-center gap-3 px-4 py-2.5 text-sm font-medium text-red-600 hover:bg-red-50 transition-colors"
+                >
+                  <LogOut size={15} />
+                  Se déconnecter
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
     </header>
   );

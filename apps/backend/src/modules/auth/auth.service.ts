@@ -11,6 +11,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 import { TokenResponseDto } from './dto/token-response.dto';
+import { UpdateMeDto } from './dto/update-me.dto';
 import { JwtPayload } from './strategies/jwt.strategy';
 
 @Injectable()
@@ -92,6 +93,29 @@ export class AuthService {
         role: true,
         is_active: true,
         created_at: true,
+      },
+    });
+  }
+
+  async updateMe(userId: string, dto: UpdateMeDto) {
+    const data: Record<string, unknown> = {};
+    if (dto.firstName !== undefined) data['first_name'] = dto.firstName;
+    if (dto.lastName  !== undefined) data['last_name']  = dto.lastName;
+    if (dto.password  !== undefined) {
+      data['password_hash'] = await bcrypt.hash(dto.password, this.SALT_ROUNDS);
+    }
+
+    return this.prisma.user.update({
+      where: { id: userId },
+      data,
+      select: {
+        id: true,
+        email: true,
+        first_name: true,
+        last_name: true,
+        role: true,
+        is_active: true,
+        updated_at: true,
       },
     });
   }

@@ -77,10 +77,10 @@ export class ServersController {
   }
 
   @Delete(':id')
-  @Roles(RoleName.ADMIN, RoleName.DEVOPS)
+  @Roles(RoleName.ADMIN)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
-    summary: 'Supprimer un serveur (ADMIN, DEVOPS)',
+    summary: 'Supprimer un serveur (ADMIN uniquement)',
     description: "Supprime aussi en cascade ses applications, métriques, règles d'alerte et alertes.",
   })
   @ApiParam({ name: 'id', description: 'UUID du serveur' })

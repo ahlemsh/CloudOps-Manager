@@ -49,8 +49,8 @@ export class UsersController {
   }
 
   @Get()
-  @Roles(RoleName.ADMIN, RoleName.DEVOPS)
-  @ApiOperation({ summary: 'List all users (ADMIN, DEVOPS)' })
+  @Roles(RoleName.ADMIN)
+  @ApiOperation({ summary: 'List all users (ADMIN only)' })
   @ApiResponse({ status: 200, description: 'Array of users' })
   findAll() {
     return this.usersService.findAll();
