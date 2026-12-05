@@ -58,7 +58,10 @@ export default function Topbar() {
 
       <div className="flex items-center gap-2 ml-auto">
         {/* Notifications */}
-        <button className="relative flex h-9 w-9 items-center justify-center rounded-xl hover:bg-slate-100 text-slate-600 transition-colors">
+        <button 
+          onClick={() => router.push("/dashboard/alerts")}
+          className="relative flex h-9 w-9 items-center justify-center rounded-xl hover:bg-slate-100 text-slate-600 transition-colors"
+        >
           <Bell size={18} />
           <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-orange-500 ring-2 ring-white" />
         </button>
