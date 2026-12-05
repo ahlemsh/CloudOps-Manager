@@ -1,6 +1,7 @@
-"use client";
+﻿"use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 import {
   FolderKanban, Plus, Pencil, Trash2, ChevronDown, ChevronUp,
   Search, X, Loader2, AlertTriangle, CheckCircle2, Server,
@@ -83,7 +84,7 @@ function Modal({ title, onClose, children }: { title: string; onClose: () => voi
       <div className="relative w-full max-w-md rounded-2xl border border-white/15 bg-gradient-to-b from-[#061a3c] to-[#082050] shadow-2xl">
         <div className="flex items-center justify-between border-b border-white/10 px-6 py-4">
           <h3 className="text-base font-semibold text-white">{title}</h3>
-          <button onClick={onClose} className="rounded-lg p-1.5 text-blue-200/60 hover:bg-white/10 hover:text-white transition-colors">
+          <button onClick={onClose} className="rounded-lg p-1.5 text-blue-200/60 hover:bg-[#0a2550]/90/10 hover:text-white transition-colors">
             <X size={16} />
           </button>
         </div>
@@ -93,10 +94,11 @@ function Modal({ title, onClose, children }: { title: string; onClose: () => voi
   );
 }
 
-const inputCls = "w-full rounded-xl border border-white/15 bg-[#0a2550]/90 px-4 py-2.5 text-sm text-white placeholder:text-blue-200/40 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 transition-all";
+const inputCls = "w-full rounded-xl border border-white/15 bg-[#061a3c]/90 px-4 py-2.5 text-sm text-white placeholder:text-blue-200/40 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 transition-all";
 const labelCls = "block text-xs font-semibold uppercase tracking-wider text-blue-200/60 mb-1.5";
 
 export default function ProjectsClient({ initialProjects, token, apiBase }: Props) {
+  const searchParams = useSearchParams();
   const [projects, setProjects] = useState<Project[]>(initialProjects);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<ProjectStatus | "ALL">("ALL");
@@ -113,6 +115,13 @@ export default function ProjectsClient({ initialProjects, token, apiBase }: Prop
   const [form, setForm] = useState({ name: "", description: "", status: "ACTIVE" as ProjectStatus });
   const [envForm, setEnvForm] = useState({ name: "", type: "DEVELOPMENT" as EnvironmentType });
   const [loading, setLoading] = useState(false);
+
+  // Ouvrir automatiquement le modal de création si ?create=true
+  useEffect(() => {
+    if (searchParams.get("create") === "true") {
+      setShowCreate(true);
+    }
+  }, [searchParams]);
 
   const filtered = projects.filter((p) => {
     const q = search.toLowerCase();
@@ -291,11 +300,11 @@ export default function ProjectsClient({ initialProjects, token, apiBase }: Prop
               <tbody className="divide-y divide-white/8">
                 {filtered.map((project) => (
                   <>
-                    <tr key={project.id} className="hover:bg-white/5 transition-colors group">
+                    <tr key={project.id} className="hover:bg-[#0a2550]/90/5 transition-colors group">
                       <td className="px-5 py-4">
                         <button
                           onClick={() => loadEnvironments(project.id)}
-                          className="text-blue-200/60 hover:text-blue-300 transition-colors"
+                          className="text-blue-200/60 hover:text-white transition-colors"
                         >
                           {expandedProject === project.id ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
                         </button>
@@ -307,7 +316,7 @@ export default function ProjectsClient({ initialProjects, token, apiBase }: Prop
                           </span>
                           <div>
                             <p className="font-medium text-white">{project.name}</p>
-                            {project.description && <p className="text-xs text-blue-200/50">{project.description}</p>}
+                            {project.description && <p className="text-xs text-blue-200/60">{project.description}</p>}
                           </div>
                         </div>
                       </td>
@@ -353,7 +362,7 @@ export default function ProjectsClient({ initialProjects, token, apiBase }: Prop
                               <h4 className="text-xs font-semibold uppercase tracking-wider text-blue-200/60">Environnements</h4>
                               <button
                                 onClick={() => { setEnvForm({ name: "", type: "DEVELOPMENT" }); setShowCreateEnv(project); setError(null); }}
-                                className="flex items-center gap-1.5 rounded-lg bg-blue-500/20 px-3 py-1.5 text-xs font-medium text-blue-300 hover:bg-blue-500/30 transition-colors"
+                                className="flex items-center gap-1.5 rounded-lg bg-blue-500/20 border border-blue-400/30 px-3 py-1.5 text-xs font-medium text-blue-200 hover:bg-blue-500/30 transition-colors"
                               >
                                 <Plus size={12} /> Ajouter
                               </button>
@@ -367,12 +376,12 @@ export default function ProjectsClient({ initialProjects, token, apiBase }: Prop
                             ) : (
                               <div className="grid gap-2">
                                 {environments[project.id].map((env) => (
-                                  <div key={env.id} className="flex items-center justify-between rounded-xl border border-white/10 bg-[#0a2550]/50 px-4 py-3">
+                                  <div key={env.id} className="flex items-center justify-between rounded-xl border border-white/15 bg-[#0a2550]/80 px-4 py-3">
                                     <div className="flex items-center gap-3">
                                       <Server size={14} className="text-blue-300" />
                                       <div>
                                         <p className="text-sm font-medium text-white">{env.name}</p>
-                                        <p className="text-xs text-blue-200/50">{env._count?.servers ?? 0} serveur{(env._count?.servers ?? 0) > 1 ? "s" : ""}</p>
+                                        <p className="text-xs text-blue-200/60">{env._count?.servers ?? 0} serveur{(env._count?.servers ?? 0) > 1 ? "s" : ""}</p>
                                       </div>
                                     </div>
                                     <EnvTypeBadge type={env.type} />
@@ -426,7 +435,7 @@ export default function ProjectsClient({ initialProjects, token, apiBase }: Prop
               </div>
             </div>
             <div className="flex justify-end gap-3 pt-2">
-              <button onClick={() => setShowCreate(false)} className="rounded-xl border border-white/15 px-4 py-2 text-sm text-blue-200/70 hover:bg-white/8 transition-colors">Annuler</button>
+              <button onClick={() => setShowCreate(false)} className="rounded-xl border border-white/15 px-4 py-2 text-sm text-blue-200/70 hover:bg-[#0a2550]/90/8 transition-colors">Annuler</button>
               <button onClick={handleCreate} disabled={loading || !form.name} className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-orange-500 to-orange-400 px-5 py-2 text-sm font-semibold text-white disabled:opacity-50 transition-all">
                 {loading && <Loader2 size={14} className="animate-spin" />} Créer
               </button>
@@ -465,7 +474,7 @@ export default function ProjectsClient({ initialProjects, token, apiBase }: Prop
               </div>
             </div>
             <div className="flex justify-end gap-3 pt-2">
-              <button onClick={() => setShowEdit(null)} className="rounded-xl border border-white/15 px-4 py-2 text-sm text-blue-200/70 hover:bg-white/8 transition-colors">Annuler</button>
+              <button onClick={() => setShowEdit(null)} className="rounded-xl border border-white/15 px-4 py-2 text-sm text-blue-200/70 hover:bg-[#0a2550]/90/8 transition-colors">Annuler</button>
               <button onClick={handleEdit} disabled={loading || !form.name} className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-blue-500 px-5 py-2 text-sm font-semibold text-white disabled:opacity-50 transition-all">
                 {loading && <Loader2 size={14} className="animate-spin" />} Enregistrer
               </button>
@@ -479,7 +488,7 @@ export default function ProjectsClient({ initialProjects, token, apiBase }: Prop
         <Modal title="Confirmer la suppression" onClose={() => setShowDelete(null)}>
           <div className="space-y-5">
             {error && <p className="rounded-xl bg-red-500/15 border border-red-400/30 px-4 py-2.5 text-sm text-red-300">{error}</p>}
-            <div className="flex items-start gap-3 rounded-xl border border-red-400/20 bg-red-500/10 p-4">
+            <div className="flex items-start gap-3 rounded-xl border border-red-400/30 bg-red-500/15 p-4">
               <AlertTriangle size={18} className="shrink-0 text-red-400 mt-0.5" />
               <p className="text-sm text-red-200">
                 Vous êtes sur le point de supprimer définitivement le projet{" "}
@@ -488,7 +497,7 @@ export default function ProjectsClient({ initialProjects, token, apiBase }: Prop
               </p>
             </div>
             <div className="flex justify-end gap-3">
-              <button onClick={() => setShowDelete(null)} className="rounded-xl border border-white/15 px-4 py-2 text-sm text-blue-200/70 hover:bg-white/8 transition-colors">Annuler</button>
+              <button onClick={() => setShowDelete(null)} className="rounded-xl border border-white/15 px-4 py-2 text-sm text-blue-200/70 hover:bg-[#0a2550]/90/8 transition-colors">Annuler</button>
               <button onClick={handleDelete} disabled={loading} className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-red-600 to-red-500 px-5 py-2 text-sm font-semibold text-white disabled:opacity-50 transition-all">
                 {loading && <Loader2 size={14} className="animate-spin" />} Supprimer
               </button>
@@ -518,7 +527,7 @@ export default function ProjectsClient({ initialProjects, token, apiBase }: Prop
               </div>
             </div>
             <div className="flex justify-end gap-3 pt-2">
-              <button onClick={() => setShowCreateEnv(null)} className="rounded-xl border border-white/15 px-4 py-2 text-sm text-blue-200/70 hover:bg-white/8 transition-colors">Annuler</button>
+              <button onClick={() => setShowCreateEnv(null)} className="rounded-xl border border-white/15 px-4 py-2 text-sm text-blue-200/70 hover:bg-[#0a2550]/90/8 transition-colors">Annuler</button>
               <button onClick={handleCreateEnvironment} disabled={loading || !envForm.name} className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-orange-500 to-orange-400 px-5 py-2 text-sm font-semibold text-white disabled:opacity-50 transition-all">
                 {loading && <Loader2 size={14} className="animate-spin" />} Créer
               </button>

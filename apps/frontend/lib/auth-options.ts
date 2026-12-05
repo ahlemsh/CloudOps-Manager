@@ -44,6 +44,16 @@ function getTokenExpiry(token: string): number {
   return 0;
 }
 
+function decodeTokenClaims(token: string): Record<string, unknown> {
+  try {
+    const payload = token.split(".")[1];
+    if (!payload) return {};
+    return JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
+  } catch {
+    return {};
+  }
+}
+
 export const authOptions: NextAuthOptions = {
   secret: process.env.NEXTAUTH_SECRET,
   session: { strategy: "jwt", maxAge: 60 * 60 * 24 * 7 },
@@ -91,6 +101,13 @@ export const authOptions: NextAuthOptions = {
         token.backendToken = user.backendToken;
         token.backendRefreshToken = user.backendRefreshToken;
         token.backendTokenExpiresAt = getTokenExpiry(user.backendToken);
+        
+        // Decode token to get user info including role
+        const claims = decodeTokenClaims(user.backendToken);
+        token.userId = claims.sub as string;
+        token.userRole = claims.role as string;
+        token.userEmail = claims.email as string;
+        
         delete token.error;
         return token;
       }
@@ -126,6 +143,13 @@ export const authOptions: NextAuthOptions = {
         token.backendToken = tokens.accessToken;
         token.backendRefreshToken = tokens.refreshToken;
         token.backendTokenExpiresAt = getTokenExpiry(tokens.accessToken);
+        
+        // Decode refreshed token to get updated user info
+        const claims = decodeTokenClaims(tokens.accessToken);
+        token.userId = claims.sub as string;
+        token.userRole = claims.role as string;
+        token.userEmail = claims.email as string;
+        
         delete token.error;
       } catch (error) {
         console.error("[NextAuth] Backend token refresh failed", error);
@@ -139,6 +163,16 @@ export const authOptions: NextAuthOptions = {
     async session({ session, token }) {
       session.backendToken = token.backendToken;
       session.error = token.error;
+      
+      // Pass user info to session
+      if (token.userId && token.userRole && token.userEmail) {
+        session.user = {
+          id: token.userId as string,
+          email: token.userEmail as string,
+          role: token.userRole as string,
+        };
+      }
+      
       return session;
     },
   },

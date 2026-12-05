@@ -1,12 +1,14 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { Menu, Search, Bell, ChevronDown, LogOut, User, Settings, X } from "lucide-react";
 import { useSession, signOut } from "next-auth/react";
 import { sidebarStore } from "@/lib/sidebarStore";
 
 export default function Topbar() {
   const { data: session } = useSession();
+  const router = useRouter();
   const [query, setQuery] = useState("");
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -89,13 +91,15 @@ export default function Topbar() {
 
               {/* Menu items */}
               <div className="py-1.5">
-                <button className="flex w-full items-center gap-3 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 transition-colors">
+                <button 
+                  onClick={() => {
+                    router.push("/dashboard/settings");
+                    setShowUserMenu(false);
+                  }}
+                  className="flex w-full items-center gap-3 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 transition-colors"
+                >
                   <User size={15} className="text-slate-400" />
-                  Mon profil
-                </button>
-                <button className="flex w-full items-center gap-3 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 transition-colors">
-                  <Settings size={15} className="text-slate-400" />
-                  Paramètres
+                  Mon compte
                 </button>
               </div>
 

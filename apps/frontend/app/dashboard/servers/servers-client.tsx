@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useSession } from "next-auth/react";
+import { useSearchParams } from "next/navigation";
 import {
   Server as ServerIcon, Plus, Pencil, Trash2, ChevronDown,
   Search, X, Loader2, AlertTriangle, CheckCircle2, Activity,
@@ -123,9 +124,11 @@ const labelCls = "block text-xs font-semibold uppercase tracking-wider text-blue
 
 export default function ServersClient({ initialServers, token, apiBase }: Props) {
   const { data: session } = useSession();
+  const searchParams = useSearchParams();
   const userRole = (session?.user as { role?: string })?.role ?? "VIEWER";
   const canWrite = userRole === "ADMIN" || userRole === "DEVOPS";
   const canDelete = userRole === "ADMIN";
+  const hasOpenedModal = useRef(false);
 
   const [servers, setServers] = useState<Server[]>(initialServers);
   const [environments, setEnvironments] = useState<Environment[]>([]);
@@ -161,6 +164,27 @@ export default function ServersClient({ initialServers, token, apiBase }: Props)
     loadEnvironments();
   }, []);
 
+  // Ouvrir le modal immédiatement si ?create=true (même si environments pas encore chargés)
+  useEffect(() => {
+    if (!hasOpenedModal.current && searchParams.get("create") === "true" && canWrite) {
+      console.log("Servers - Ouverture immédiate du modal");
+      setShowCreate(true);
+      hasOpenedModal.current = true;
+    }
+  }, [searchParams, canWrite]);
+
+  // Mettre à jour le formulaire quand les environments sont chargés
+  useEffect(() => {
+    if (environments.length > 0 && showCreate) {
+      console.log("Servers - Mise à jour du formulaire avec le premier environment");
+      setForm(prev => ({
+        ...prev,
+        environment_id: environments[0]?.id ?? "",
+      }));
+    }
+  }, [environments, showCreate]);
+
+
   const filtered = servers.filter((s) => {
     const q = search.toLowerCase();
     const matchSearch = !q || s.name.toLowerCase().includes(q) || s.ip_address.toLowerCase().includes(q);
@@ -191,8 +215,18 @@ export default function ServersClient({ initialServers, token, apiBase }: Props)
 
   async function loadEnvironments() {
     try {
-      const envs = await apiFetch("/environments", "GET");
-      setEnvironments(Array.isArray(envs) ? envs : []);
+      const projects = await apiFetch("/projects", "GET");
+      // Extract environments from all projects
+      const allEnvs: Environment[] = [];
+      if (Array.isArray(projects)) {
+        for (const proj of projects) {
+          if (proj.environments && Array.isArray(proj.environments)) {
+            allEnvs.push(...proj.environments);
+          }
+        }
+      }
+      console.log("Servers - Environments chargés:", allEnvs.length);
+      setEnvironments(allEnvs);
     } catch (e: unknown) {
       console.error("Failed to load environments:", e);
     }
