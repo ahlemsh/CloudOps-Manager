@@ -70,4 +70,20 @@ export class CreateServerDto {
   @IsUUID()
   @IsNotEmpty()
   environmentId: string;
+
+  @ApiPropertyOptional({
+    example: 'i-0123456789abcdef0',
+    description: 'ID de l\'instance cloud (EC2 Instance ID, Azure VM ID, etc.) pour la collecte de métriques réelles',
+  })
+  @IsString()
+  @IsOptional()
+  cloudInstanceId?: string;
+
+  @ApiPropertyOptional({
+    example: 'us-east-1',
+    description: 'Région cloud pour la collecte de métriques (AWS region, Azure location, etc.)',
+  })
+  @IsString()
+  @IsOptional()
+  cloudRegion?: string;
 }

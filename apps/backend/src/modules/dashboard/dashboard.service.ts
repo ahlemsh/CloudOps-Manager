@@ -93,21 +93,62 @@ export class DashboardService {
       return { data: metrics };
     }
 
-    const servers = await this.prisma.server.findMany({
+    // Get all servers
+    const totalServers = await this.prisma.server.count();
+    const runningServers = await this.prisma.server.count({
       where: { status: ServerStatus.RUNNING },
-      select: { id: true, name: true, provider: true, region: true },
     });
 
-    const latestMetrics = await Promise.all(
+    // Get latest metrics for each server
+    const servers = await this.prisma.server.findMany({
+      where: { status: ServerStatus.RUNNING },
+      select: { id: true, name: true },
+    });
+
+    const serverMetrics = await Promise.all(
       servers.map(async (server) => {
         const latest = await this.prisma.metric.findFirst({
           where: { server_id: server.id },
           orderBy: { recorded_at: 'desc' },
         });
-        return { server, metric: latest };
+        return {
+          server_id: server.id,
+          server_name: server.name,
+          latest_cpu: latest?.cpu_percent ?? 0,
+          latest_ram: latest?.ram_percent ?? 0,
+          latest_disk: latest?.disk_percent ?? 0,
+        };
       }),
     );
 
-    return { data: latestMetrics };
+    // Calculate averages
+    const validMetrics = serverMetrics.filter((m) => m.latest_cpu > 0);
+    const avg_cpu =
+      validMetrics.length > 0
+        ? validMetrics.reduce((sum, m) => sum + m.latest_cpu, 0) / validMetrics.length
+        : 0;
+    const avg_ram =
+      validMetrics.length > 0
+        ? validMetrics.reduce((sum, m) => sum + m.latest_ram, 0) / validMetrics.length
+        : 0;
+    const avg_disk =
+      validMetrics.length > 0
+        ? validMetrics.reduce((sum, m) => sum + m.latest_disk, 0) / validMetrics.length
+        : 0;
+
+    // Get active alerts count
+    const total_alerts = await this.prisma.alert.count({
+      where: { status: { in: [AlertStatus.TRIGGERED, AlertStatus.ESCALATED] } },
+    });
+
+    return {
+      total_servers: totalServers,
+      running_servers: runningServers,
+      avg_cpu,
+      avg_ram,
+      avg_disk,
+      total_alerts,
+      servers: serverMetrics,
+    };
   }
 }

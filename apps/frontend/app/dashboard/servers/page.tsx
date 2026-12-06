@@ -12,7 +12,11 @@ async function fetchServers(token: string, apiBase: string): Promise<Server[]> {
     });
     if (!res.ok) return [];
     const json = await res.json();
-    return (json?.data ?? []) as Server[];
+    // L'API retourne { success, data: { data: [...], meta: {...} }, timestamp }
+    const inner = json?.data;
+    if (Array.isArray(inner)) return inner;
+    if (inner?.data && Array.isArray(inner.data)) return inner.data;
+    return [];
   } catch {
     return [];
   }

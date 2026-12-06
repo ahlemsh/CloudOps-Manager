@@ -147,8 +147,10 @@ export default function ApplicationsClient({ initialApplications, token, apiBase
 
   async function fetchServers() {
     try {
-      const data = await apiFetch("/servers", "GET");
-      setServers(Array.isArray(data) ? data : []);
+      const data = await apiFetch("/servers?limit=100", "GET");
+      // Handle nested response format: {data: [], meta: {}}
+      const servers = Array.isArray(data) ? data : (Array.isArray(data?.data) ? data.data : []);
+      setServers(servers);
     } catch {
       setServers([]);
     }
@@ -156,18 +158,44 @@ export default function ApplicationsClient({ initialApplications, token, apiBase
 
   async function fetchEnvironments() {
     try {
-      const projects = await apiFetch("/projects", "GET");
-      // Extract environments from all projects
+      // 1. Load all projects
+      const projectsResp = await apiFetch("/projects?limit=100", "GET");
+      // Handle nested response format: {data: [], meta: {}}
+      const projectList: { id: string }[] = Array.isArray(projectsResp)
+        ? projectsResp
+        : Array.isArray(projectsResp?.data)
+        ? projectsResp.data
+        : [];
+
+      // 2. For each project, load its environments
       const allEnvs: Environment[] = [];
-      if (Array.isArray(projects)) {
-        for (const proj of projects) {
-          if (proj.environments && Array.isArray(proj.environments)) {
-            allEnvs.push(...proj.environments);
+      await Promise.all(
+        projectList.map(async (proj) => {
+          try {
+            const envResp = await apiFetch(`/projects/${proj.id}/environments`, "GET");
+            // envResp can be a direct array or { data: [...] }
+            const envs: Environment[] = Array.isArray(envResp)
+              ? envResp
+              : Array.isArray(envResp?.data)
+              ? envResp.data
+              : [];
+            allEnvs.push(...envs);
+          } catch {
+            // ignore inaccessible projects
           }
-        }
-      }
-      console.log("Applications - Environments chargés:", allEnvs.length);
-      setEnvironments(allEnvs);
+        })
+      );
+
+      // Deduplicate by type (DEVELOPMENT, STAGING, PRODUCTION) — keep one per type
+      const seen = new Set<string>();
+      const unique = allEnvs.filter(e => {
+        if (seen.has(e.name)) return false;
+        seen.add(e.name);
+        return true;
+      });
+      
+      console.log("Applications - Environments chargés:", unique.length);
+      setEnvironments(unique);
     } catch (e: unknown) {
       console.error("Failed to load environments:", e);
       setEnvironments([]);

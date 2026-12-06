@@ -10,9 +10,9 @@ import {
 } from "lucide-react";
 
 export type AlertSeverity = "CRITICAL" | "WARNING" | "INFO";
-export type AlertStatus = "ACTIVE" | "ACKNOWLEDGED" | "RESOLVED";
+export type AlertStatus = "TRIGGERED" | "ACKNOWLEDGED" | "RESOLVED" | "CLOSED" | "ESCALATED";
 export type MetricType = "CPU" | "RAM" | "DISK" | "NETWORK_IN" | "NETWORK_OUT";
-export type Condition = "GREATER_THAN" | "LESS_THAN" | "EQUALS";
+export type AlertOperator = "GT" | "GTE" | "LT" | "LTE";
 
 export interface Alert {
   id: string;
@@ -36,10 +36,9 @@ export interface AlertRule {
   id: string;
   name: string;
   metric_type: MetricType;
-  condition: Condition;
+  operator: AlertOperator;
   threshold: number;
   severity: AlertSeverity;
-  duration_minutes: number;
   is_active: boolean;
   created_at: string;
 }
@@ -58,9 +57,11 @@ const SEVERITY_LABELS: Record<AlertSeverity, { label: string; cls: string }> = {
 };
 
 const STATUS_LABELS: Record<AlertStatus, { label: string; cls: string; icon: React.ElementType }> = {
-  ACTIVE: { label: "Active", cls: "bg-red-500/20 text-red-200 border-red-400/30", icon: AlertCircle },
-  ACKNOWLEDGED: { label: "Reconnue", cls: "bg-amber-500/20 text-amber-200 border-amber-400/30", icon: Clock },
-  RESOLVED: { label: "Résolue", cls: "bg-emerald-500/20 text-emerald-200 border-emerald-400/30", icon: CheckCircle2 },
+  TRIGGERED:    { label: "Déclenchée", cls: "bg-red-500/20 text-red-200 border-red-400/30",         icon: AlertCircle },
+  ESCALATED:    { label: "Escaladée",  cls: "bg-orange-500/20 text-orange-200 border-orange-400/30", icon: AlertTriangle },
+  ACKNOWLEDGED: { label: "Reconnue",   cls: "bg-amber-500/20 text-amber-200 border-amber-400/30",    icon: Clock },
+  RESOLVED:     { label: "Résolue",    cls: "bg-emerald-500/20 text-emerald-200 border-emerald-400/30", icon: CheckCircle2 },
+  CLOSED:       { label: "Fermée",     cls: "bg-slate-500/20 text-slate-300 border-slate-400/30",    icon: Check },
 };
 
 const METRIC_LABELS: Record<MetricType, string> = {
@@ -71,10 +72,11 @@ const METRIC_LABELS: Record<MetricType, string> = {
   NETWORK_OUT: "Réseau (↑)",
 };
 
-const CONDITION_LABELS: Record<Condition, string> = {
-  GREATER_THAN: "Supérieur à",
-  LESS_THAN: "Inférieur à",
-  EQUALS: "Égal à",
+const OPERATOR_LABELS: Record<AlertOperator, string> = {
+  GT: "Supérieur à (>)",
+  GTE: "Supérieur ou égal (≥)",
+  LT: "Inférieur à (<)",
+  LTE: "Inférieur ou égal (≤)",
 };
 
 function SeverityBadge({ severity }: { severity: AlertSeverity }) {
@@ -88,7 +90,8 @@ function SeverityBadge({ severity }: { severity: AlertSeverity }) {
 }
 
 function StatusBadge({ status }: { status: AlertStatus }) {
-  const { label, cls, icon: Icon } = STATUS_LABELS[status];
+  const config = STATUS_LABELS[status] ?? STATUS_LABELS.TRIGGERED;
+  const { label, cls, icon: Icon } = config;
   return (
     <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium ${cls}`}>
       <Icon size={12} />
@@ -155,6 +158,9 @@ export default function AlertsClient({ initialAlerts, initialRules, token, apiBa
   const [ruleSearch, setRuleSearch] = useState("");
   const [metricFilter, setMetricFilter] = useState<MetricType | "ALL">("ALL");
 
+  // Servers (for rule creation)
+  const [servers, setServers] = useState<{ id: string; name: string }[]>([]);
+
   const [showCreateRule, setShowCreateRule] = useState(false);
   const [showEditRule, setShowEditRule] = useState<AlertRule | null>(null);
   const [showDeleteRule, setShowDeleteRule] = useState<AlertRule | null>(null);
@@ -166,16 +172,30 @@ export default function AlertsClient({ initialAlerts, initialRules, token, apiBa
     }
   }, [searchParams]);
 
+  // Load servers on mount
+  useEffect(() => {
+    fetch(`${apiBase}/servers?limit=100`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then(r => r.json())
+      .then(json => {
+        const raw = json?.data ?? json;
+        const list = Array.isArray(raw) ? raw : (Array.isArray(raw?.data) ? raw.data : []);
+        setServers(list);
+      })
+      .catch(() => setServers([]));
+  }, [apiBase, token]);
+
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
   const [ruleForm, setRuleForm] = useState({
     name: "",
+    server_id: "",
     metric_type: "CPU" as MetricType,
-    condition: "GREATER_THAN" as Condition,
+    operator: "GT" as AlertOperator,
     threshold: 80,
     severity: "WARNING" as AlertSeverity,
-    duration_minutes: 5,
     is_active: true,
   });
   const [loading, setLoading] = useState(false);
@@ -217,10 +237,11 @@ export default function AlertsClient({ initialAlerts, initialRules, token, apiBa
   async function handleAcknowledge(alertId: string) {
     setLoading(true); setError(null);
     try {
-      const updated = await apiFetch(`/alerts/${alertId}/acknowledge`, "PATCH");
-      setAlerts((prev) => prev.map((a) => a.id === alertId ? updated : a));
+      const updated = await apiFetch(`/alerts/${alertId}/acknowledge`, "PATCH", {});
+      // Map response back — backend includes extra fields like acknowledger
+      setAlerts((prev) => prev.map((a) => a.id === alertId ? { ...a, ...updated, status: updated.status ?? "ACKNOWLEDGED" } : a));
       notify("Alerte reconnue");
-    } catch (e: unknown) { setError(e instanceof Error ? e.message : "Erreur"); }
+    } catch (e: unknown) { setError(e instanceof Error ? e.message : "Erreur"); setTimeout(() => setError(null), 4000); }
     finally { setLoading(false); }
   }
 
@@ -228,9 +249,9 @@ export default function AlertsClient({ initialAlerts, initialRules, token, apiBa
     setLoading(true); setError(null);
     try {
       const updated = await apiFetch(`/alerts/${alertId}/resolve`, "PATCH");
-      setAlerts((prev) => prev.map((a) => a.id === alertId ? updated : a));
+      setAlerts((prev) => prev.map((a) => a.id === alertId ? { ...a, ...updated, status: updated.status ?? "RESOLVED" } : a));
       notify("Alerte résolue");
-    } catch (e: unknown) { setError(e instanceof Error ? e.message : "Erreur"); }
+    } catch (e: unknown) { setError(e instanceof Error ? e.message : "Erreur"); setTimeout(() => setError(null), 4000); }
     finally { setLoading(false); }
   }
 
@@ -239,22 +260,22 @@ export default function AlertsClient({ initialAlerts, initialRules, token, apiBa
     try {
       const rule = await apiFetch("/alerts/rules", "POST", {
         name: ruleForm.name,
+        serverId: ruleForm.server_id,
         metricType: ruleForm.metric_type,
-        condition: ruleForm.condition,
+        operator: ruleForm.operator,
         threshold: ruleForm.threshold,
         severity: ruleForm.severity,
-        durationMinutes: ruleForm.duration_minutes,
         isActive: ruleForm.is_active,
       });
       setRules((prev) => [rule, ...prev]);
       setShowCreateRule(false);
       setRuleForm({
         name: "",
+        server_id: "",
         metric_type: "CPU",
-        condition: "GREATER_THAN",
+        operator: "GT",
         threshold: 80,
         severity: "WARNING",
-        duration_minutes: 5,
         is_active: true,
       });
       notify("Règle créée avec succès");
@@ -269,10 +290,9 @@ export default function AlertsClient({ initialAlerts, initialRules, token, apiBa
       const rule = await apiFetch(`/alerts/rules/${showEditRule.id}`, "PATCH", {
         name: ruleForm.name,
         metricType: ruleForm.metric_type,
-        condition: ruleForm.condition,
+        operator: ruleForm.operator,
         threshold: ruleForm.threshold,
         severity: ruleForm.severity,
-        durationMinutes: ruleForm.duration_minutes,
         isActive: ruleForm.is_active,
       });
       setRules((prev) => prev.map((r) => r.id === rule.id ? rule : r));
@@ -326,7 +346,7 @@ export default function AlertsClient({ initialAlerts, initialRules, token, apiBa
           <p className="text-sm font-semibold uppercase tracking-widest text-orange-300">Monitoring</p>
           <h1 className="mt-0.5 text-2xl font-bold text-white">Alertes & Règles</h1>
           <p className="mt-1 text-sm text-blue-200/60">
-            {alerts.filter(a => a.status === "ACTIVE").length} alerte{alerts.filter(a => a.status === "ACTIVE").length > 1 ? "s" : ""} active{alerts.filter(a => a.status === "ACTIVE").length > 1 ? "s" : ""} · {rules.filter(r => r.is_active).length} règle{rules.filter(r => r.is_active).length > 1 ? "s" : ""} active{rules.filter(r => r.is_active).length > 1 ? "s" : ""}
+            {alerts.filter(a => a.status === "TRIGGERED" || a.status === "ESCALATED").length} alerte{alerts.filter(a => a.status === "TRIGGERED" || a.status === "ESCALATED").length > 1 ? "s" : ""} active{alerts.filter(a => a.status === "TRIGGERED" || a.status === "ESCALATED").length > 1 ? "s" : ""} · {rules.filter(r => r.is_active).length} règle{rules.filter(r => r.is_active).length > 1 ? "s" : ""} active{rules.filter(r => r.is_active).length > 1 ? "s" : ""}
           </p>
         </div>
         {canModify && activeTab === "rules" && (
@@ -334,11 +354,11 @@ export default function AlertsClient({ initialAlerts, initialRules, token, apiBa
             onClick={() => { 
               setRuleForm({
                 name: "",
+                server_id: "",
                 metric_type: "CPU",
-                condition: "GREATER_THAN",
+                operator: "GT",
                 threshold: 80,
                 severity: "WARNING",
-                duration_minutes: 5,
                 is_active: true,
               }); 
               setShowCreateRule(true); 
@@ -364,9 +384,9 @@ export default function AlertsClient({ initialAlerts, initialRules, token, apiBa
           <div className="flex items-center justify-center gap-2">
             <Bell size={16} />
             Alertes
-            {alerts.filter(a => a.status === "ACTIVE").length > 0 && (
+            {alerts.filter(a => a.status === "TRIGGERED" || a.status === "ESCALATED").length > 0 && (
               <span className="ml-1 rounded-full bg-red-500 px-2 py-0.5 text-xs font-bold text-white">
-                {alerts.filter(a => a.status === "ACTIVE").length}
+                {alerts.filter(a => a.status === "TRIGGERED" || a.status === "ESCALATED").length}
               </span>
             )}
           </div>
@@ -422,9 +442,11 @@ export default function AlertsClient({ initialAlerts, initialRules, token, apiBa
                 className="appearance-none rounded-xl border border-white/15 bg-[#0a2550]/90 pl-3 pr-8 py-2 text-sm text-white outline-none focus:border-blue-400 transition-all cursor-pointer"
               >
                 <option value="ALL" className="bg-[#061a3c]">Tous les statuts</option>
-                <option value="ACTIVE" className="bg-[#061a3c]">Active</option>
+                <option value="TRIGGERED" className="bg-[#061a3c]">Déclenchée</option>
+                <option value="ESCALATED" className="bg-[#061a3c]">Escaladée</option>
                 <option value="ACKNOWLEDGED" className="bg-[#061a3c]">Reconnue</option>
                 <option value="RESOLVED" className="bg-[#061a3c]">Résolue</option>
+                <option value="CLOSED" className="bg-[#061a3c]">Fermée</option>
               </select>
               <ChevronDown size={13} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-blue-200/50" />
             </div>
@@ -475,7 +497,7 @@ export default function AlertsClient({ initialAlerts, initialRules, token, apiBa
                         <td className="px-5 py-4">
                           {canModify && (
                             <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                              {alert.status === "ACTIVE" && (
+                              {(alert.status === "TRIGGERED" || alert.status === "ESCALATED") && (
                                 <button
                                   title="Reconnaître"
                                   onClick={() => handleAcknowledge(alert.id)}
@@ -485,7 +507,7 @@ export default function AlertsClient({ initialAlerts, initialRules, token, apiBa
                                   <Clock size={14} />
                                 </button>
                               )}
-                              {(alert.status === "ACTIVE" || alert.status === "ACKNOWLEDGED") && (
+                              {alert.status === "ACKNOWLEDGED" && (
                                 <button
                                   title="Résoudre"
                                   onClick={() => handleResolve(alert.id)}
@@ -505,7 +527,7 @@ export default function AlertsClient({ initialAlerts, initialRules, token, apiBa
               </div>
             )}
             <div className="border-t border-white/8 bg-[#061a3c]/60 px-5 py-3 text-xs text-blue-200/40">
-              {filteredAlerts.length} résultat{filteredAlerts.length > 1 ? "s" : ""} · {alerts.filter(a => a.status === "ACTIVE").length} active{alerts.filter(a => a.status === "ACTIVE").length > 1 ? "s" : ""}
+              {filteredAlerts.length} résultat{filteredAlerts.length > 1 ? "s" : ""} · {alerts.filter(a => a.status === "TRIGGERED" || a.status === "ESCALATED").length} active{alerts.filter(a => a.status === "TRIGGERED" || a.status === "ESCALATED").length > 1 ? "s" : ""}
             </div>
           </div>
         </>
@@ -575,7 +597,7 @@ export default function AlertsClient({ initialAlerts, initialRules, token, apiBa
                           <span className="text-sm text-blue-200/80">{METRIC_LABELS[rule.metric_type]}</span>
                         </td>
                         <td className="px-5 py-4">
-                          <span className="text-sm text-blue-200/70">{CONDITION_LABELS[rule.condition]}</span>
+                          <span className="text-sm text-blue-200/70">{OPERATOR_LABELS[rule.operator]}</span>
                         </td>
                         <td className="px-5 py-4">
                           <span className="text-sm font-semibold text-white">{rule.threshold}%</span>
@@ -603,11 +625,11 @@ export default function AlertsClient({ initialAlerts, initialRules, token, apiBa
                                 onClick={() => { 
                                   setRuleForm({
                                     name: rule.name,
+                                    server_id: (rule as any).server_id ?? "",
                                     metric_type: rule.metric_type,
-                                    condition: rule.condition,
+                                    operator: rule.operator,
                                     threshold: rule.threshold,
                                     severity: rule.severity,
-                                    duration_minutes: rule.duration_minutes,
                                     is_active: rule.is_active,
                                   }); 
                                   setShowEditRule(rule); 
@@ -656,6 +678,22 @@ export default function AlertsClient({ initialAlerts, initialRules, token, apiBa
                 onChange={e => setRuleForm(f => ({ ...f, name: e.target.value }))} 
               />
             </div>
+            <div>
+              <label className={labelCls}>Serveur</label>
+              <div className="relative">
+                <select
+                  className={`${inputCls} pr-8 cursor-pointer`}
+                  value={ruleForm.server_id}
+                  onChange={e => setRuleForm(f => ({ ...f, server_id: e.target.value }))}
+                >
+                  <option value="" className="bg-[#061a3c]">Sélectionner un serveur</option>
+                  {servers.map(s => (
+                    <option key={s.id} value={s.id} className="bg-[#061a3c]">{s.name}</option>
+                  ))}
+                </select>
+                <ChevronDown size={13} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-blue-200/50" />
+              </div>
+            </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className={labelCls}>Métrique</label>
@@ -675,43 +713,32 @@ export default function AlertsClient({ initialAlerts, initialRules, token, apiBa
                 </div>
               </div>
               <div>
-                <label className={labelCls}>Condition</label>
+                <label className={labelCls}>Opérateur</label>
                 <div className="relative">
                   <select 
                     className={`${inputCls} pr-8 cursor-pointer`} 
-                    value={ruleForm.condition} 
-                    onChange={e => setRuleForm(f => ({ ...f, condition: e.target.value as Condition }))}
+                    value={ruleForm.operator} 
+                    onChange={e => setRuleForm(f => ({ ...f, operator: e.target.value as AlertOperator }))}
                   >
-                    <option value="GREATER_THAN" className="bg-[#061a3c]">Supérieur à</option>
-                    <option value="LESS_THAN" className="bg-[#061a3c]">Inférieur à</option>
-                    <option value="EQUALS" className="bg-[#061a3c]">Égal à</option>
+                    <option value="GT" className="bg-[#061a3c]">Supérieur à (&gt;)</option>
+                    <option value="GTE" className="bg-[#061a3c]">Supérieur ou égal (≥)</option>
+                    <option value="LT" className="bg-[#061a3c]">Inférieur à (&lt;)</option>
+                    <option value="LTE" className="bg-[#061a3c]">Inférieur ou égal (≤)</option>
                   </select>
                   <ChevronDown size={13} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-blue-200/50" />
                 </div>
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className={labelCls}>Seuil (%)</label>
-                <input 
-                  type="number" 
-                  min="0" 
-                  max="100" 
-                  className={inputCls} 
-                  value={ruleForm.threshold} 
-                  onChange={e => setRuleForm(f => ({ ...f, threshold: parseFloat(e.target.value) || 0 }))} 
-                />
-              </div>
-              <div>
-                <label className={labelCls}>Durée (minutes)</label>
-                <input 
-                  type="number" 
-                  min="1" 
-                  className={inputCls} 
-                  value={ruleForm.duration_minutes} 
-                  onChange={e => setRuleForm(f => ({ ...f, duration_minutes: parseInt(e.target.value) || 1 }))} 
-                />
-              </div>
+            <div>
+              <label className={labelCls}>Seuil (%)</label>
+              <input 
+                type="number" 
+                min="0" 
+                max="100" 
+                className={inputCls} 
+                value={ruleForm.threshold} 
+                onChange={e => setRuleForm(f => ({ ...f, threshold: parseFloat(e.target.value) || 0 }))} 
+              />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
@@ -753,7 +780,7 @@ export default function AlertsClient({ initialAlerts, initialRules, token, apiBa
               </button>
               <button 
                 onClick={handleCreateRule} 
-                disabled={loading || !ruleForm.name} 
+                disabled={loading || !ruleForm.name || !ruleForm.server_id} 
                 className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-orange-500 to-orange-400 px-5 py-2 text-sm font-semibold text-white disabled:opacity-50 transition-all"
               >
                 {loading && <Loader2 size={14} className="animate-spin" />} Créer
@@ -795,43 +822,32 @@ export default function AlertsClient({ initialAlerts, initialRules, token, apiBa
                 </div>
               </div>
               <div>
-                <label className={labelCls}>Condition</label>
+                <label className={labelCls}>Opérateur</label>
                 <div className="relative">
                   <select 
                     className={`${inputCls} pr-8 cursor-pointer`} 
-                    value={ruleForm.condition} 
-                    onChange={e => setRuleForm(f => ({ ...f, condition: e.target.value as Condition }))}
+                    value={ruleForm.operator} 
+                    onChange={e => setRuleForm(f => ({ ...f, operator: e.target.value as AlertOperator }))}
                   >
-                    <option value="GREATER_THAN" className="bg-[#061a3c]">Supérieur à</option>
-                    <option value="LESS_THAN" className="bg-[#061a3c]">Inférieur à</option>
-                    <option value="EQUALS" className="bg-[#061a3c]">Égal à</option>
+                    <option value="GT" className="bg-[#061a3c]">Supérieur à (&gt;)</option>
+                    <option value="GTE" className="bg-[#061a3c]">Supérieur ou égal (≥)</option>
+                    <option value="LT" className="bg-[#061a3c]">Inférieur à (&lt;)</option>
+                    <option value="LTE" className="bg-[#061a3c]">Inférieur ou égal (≤)</option>
                   </select>
                   <ChevronDown size={13} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-blue-200/50" />
                 </div>
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className={labelCls}>Seuil (%)</label>
-                <input 
-                  type="number" 
-                  min="0" 
-                  max="100" 
-                  className={inputCls} 
-                  value={ruleForm.threshold} 
-                  onChange={e => setRuleForm(f => ({ ...f, threshold: parseFloat(e.target.value) || 0 }))} 
-                />
-              </div>
-              <div>
-                <label className={labelCls}>Durée (minutes)</label>
-                <input 
-                  type="number" 
-                  min="1" 
-                  className={inputCls} 
-                  value={ruleForm.duration_minutes} 
-                  onChange={e => setRuleForm(f => ({ ...f, duration_minutes: parseInt(e.target.value) || 1 }))} 
-                />
-              </div>
+            <div>
+              <label className={labelCls}>Seuil (%)</label>
+              <input 
+                type="number" 
+                min="0" 
+                max="100" 
+                className={inputCls} 
+                value={ruleForm.threshold} 
+                onChange={e => setRuleForm(f => ({ ...f, threshold: parseFloat(e.target.value) || 0 }))} 
+              />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>

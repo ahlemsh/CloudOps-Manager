@@ -20,6 +20,7 @@
     "prisma:seed": "ts-node prisma/seed.ts"
   },
   "dependencies": {
+    "@aws-sdk/client-cloudwatch": "^3.1185.0",
     "@nestjs/common": "^10.3.10",
     "@nestjs/config": "^3.3.0",
     "@nestjs/core": "^10.3.10",

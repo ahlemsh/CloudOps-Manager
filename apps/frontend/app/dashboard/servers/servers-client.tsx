@@ -156,6 +156,8 @@ export default function ServersClient({ initialServers, token, apiBase }: Props)
     storage_gb: 50,
     status: "PROVISIONING" as ServerStatus,
     environment_id: "",
+    cloud_instance_id: "",
+    cloud_region: "",
   });
   const [loading, setLoading] = useState(false);
   const [detailLoading, setDetailLoading] = useState(false);
@@ -175,12 +177,8 @@ export default function ServersClient({ initialServers, token, apiBase }: Props)
 
   // Mettre à jour le formulaire quand les environments sont chargés
   useEffect(() => {
-    if (environments.length > 0 && showCreate) {
-      console.log("Servers - Mise à jour du formulaire avec le premier environment");
-      setForm(prev => ({
-        ...prev,
-        environment_id: environments[0]?.id ?? "",
-      }));
+    if (environments.length > 0 && showCreate && !form.environment_id) {
+      setForm(prev => ({ ...prev, environment_id: environments[0].id }));
     }
   }, [environments, showCreate]);
 
@@ -215,18 +213,46 @@ export default function ServersClient({ initialServers, token, apiBase }: Props)
 
   async function loadEnvironments() {
     try {
-      const projects = await apiFetch("/projects", "GET");
-      // Extract environments from all projects
+      // 1. Charger tous les projets
+      const projectsResp = await apiFetch("/projects?limit=100", "GET");
+      // apiFetch enlève le premier wrapper → on a { data: [...], meta: {...} }
+      const projectList: { id: string }[] = Array.isArray(projectsResp)
+        ? projectsResp
+        : Array.isArray(projectsResp?.data)
+        ? projectsResp.data
+        : [];
+
+      // 2. Pour chaque projet, charger ses environnements
       const allEnvs: Environment[] = [];
-      if (Array.isArray(projects)) {
-        for (const proj of projects) {
-          if (proj.environments && Array.isArray(proj.environments)) {
-            allEnvs.push(...proj.environments);
+      await Promise.all(
+        projectList.map(async (proj) => {
+          try {
+            const envResp = await apiFetch(`/projects/${proj.id}/environments`, "GET");
+            // envResp peut être un tableau direct ou { data: [...] }
+            const envs: Environment[] = Array.isArray(envResp)
+              ? envResp
+              : Array.isArray(envResp?.data)
+              ? envResp.data
+              : [];
+            allEnvs.push(...envs);
+          } catch {
+            // projet inaccessible, on ignore
           }
-        }
-      }
-      console.log("Servers - Environments chargés:", allEnvs.length);
+        })
+      );
+
       setEnvironments(allEnvs);
+      // Dédupliquer par type (DEVELOPMENT, STAGING, PRODUCTION) — garder un seul par type
+      const seen = new Set<string>();
+      const unique = allEnvs.filter(e => {
+        if (seen.has(e.type)) return false;
+        seen.add(e.type);
+        return true;
+      });
+      setEnvironments(unique);
+      if (unique.length > 0) {
+        setForm(prev => ({ ...prev, environment_id: unique[0].id }));
+      }
     } catch (e: unknown) {
       console.error("Failed to load environments:", e);
     }
@@ -245,6 +271,8 @@ export default function ServersClient({ initialServers, token, apiBase }: Props)
         storageGb: form.storage_gb,
         status: form.status,
         environmentId: form.environment_id,
+        ...(form.cloud_instance_id && { cloudInstanceId: form.cloud_instance_id }),
+        ...(form.cloud_region && { cloudRegion: form.cloud_region }),
       });
       setServers((prev) => [server, ...prev]);
       setShowCreate(false);
@@ -258,6 +286,8 @@ export default function ServersClient({ initialServers, token, apiBase }: Props)
         storage_gb: 50,
         status: "PROVISIONING",
         environment_id: "",
+        cloud_instance_id: "",
+        cloud_region: "",
       });
       notify("Serveur créé avec succès");
     } catch (e: unknown) { setError(e instanceof Error ? e.message : "Erreur"); }
@@ -276,6 +306,8 @@ export default function ServersClient({ initialServers, token, apiBase }: Props)
         storageGb: form.storage_gb,
         status: form.status,
         environmentId: form.environment_id,
+        cloudInstanceId: form.cloud_instance_id || null,
+        cloudRegion: form.cloud_region || null,
       };
       const server = await apiFetch(`/servers/${showEdit.id}`, "PATCH", data);
       setServers((prev) => prev.map((s) => s.id === server.id ? server : s));
@@ -484,6 +516,8 @@ export default function ServersClient({ initialServers, token, apiBase }: Props)
                                 storage_gb: server.storage_gb,
                                 status: server.status,
                                 environment_id: server.environment_id,
+                                cloud_instance_id: (server as any).cloud_instance_id ?? "",
+                                cloud_region: (server as any).cloud_region ?? "",
                               }); 
                               setShowEdit(server); 
                               setError(null); 
@@ -574,13 +608,34 @@ export default function ServersClient({ initialServers, token, apiBase }: Props)
                     {environments.length === 0 ? (
                       <option value="" className="bg-[#061a3c]">Aucun environnement</option>
                     ) : (
-                      environments.map(env => <option key={env.id} value={env.id} className="bg-[#061a3c]">{env.name}</option>)
+                      environments.map(env => (
+                        <option key={env.id} value={env.id} className="bg-[#061a3c]">
+                          {env.name}
+                        </option>
+                      ))
                     )}
                   </select>
                   <ChevronDown size={13} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-blue-200/50" />
                 </div>
               </div>
             </div>
+            {/* AWS CloudWatch Integration */}
+            {form.provider === "AWS" && (
+              <div className="rounded-xl border border-blue-400/20 bg-blue-500/10 p-4 space-y-3">
+                <p className="text-xs font-semibold uppercase tracking-wider text-blue-300/80">☁️ AWS CloudWatch (optionnel)</p>
+                <p className="text-xs text-blue-200/50">Ajoutez l'Instance ID EC2 pour collecter les vraies métriques CPU et réseau.</p>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className={labelCls}>Instance ID</label>
+                    <input className={inputCls} placeholder="i-0123456789abcdef0" value={form.cloud_instance_id} onChange={e => setForm(f => ({ ...f, cloud_instance_id: e.target.value }))} />
+                  </div>
+                  <div>
+                    <label className={labelCls}>Région AWS</label>
+                    <input className={inputCls} placeholder="us-east-1" value={form.cloud_region} onChange={e => setForm(f => ({ ...f, cloud_region: e.target.value }))} />
+                  </div>
+                </div>
+              </div>
+            )}
             <div className="flex justify-end gap-3 pt-2">
               <button onClick={() => setShowCreate(false)} className="rounded-xl border border-white/15 px-4 py-2 text-sm text-blue-200/70 hover:bg-white/8 transition-colors">Annuler</button>
               <button 
@@ -594,8 +649,6 @@ export default function ServersClient({ initialServers, token, apiBase }: Props)
           </div>
         </Modal>
       )}
-
-      {/* ── Modal Éditer ──────────────────────────────────────────── */}
       {showEdit && (
         <Modal title={`Modifier · ${showEdit.name}`} onClose={() => setShowEdit(null)}>
           <div className="space-y-4">
@@ -646,6 +699,22 @@ export default function ServersClient({ initialServers, token, apiBase }: Props)
                 </div>
               </div>
             </div>
+            {/* AWS CloudWatch Integration */}
+            {showEdit?.provider === "AWS" && (
+              <div className="rounded-xl border border-blue-400/20 bg-blue-500/10 p-4 space-y-3">
+                <p className="text-xs font-semibold uppercase tracking-wider text-blue-300/80">☁️ AWS CloudWatch (optionnel)</p>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className={labelCls}>Instance ID</label>
+                    <input className={inputCls} placeholder="i-0123456789abcdef0" value={form.cloud_instance_id} onChange={e => setForm(f => ({ ...f, cloud_instance_id: e.target.value }))} />
+                  </div>
+                  <div>
+                    <label className={labelCls}>Région AWS</label>
+                    <input className={inputCls} placeholder="us-east-1" value={form.cloud_region} onChange={e => setForm(f => ({ ...f, cloud_region: e.target.value }))} />
+                  </div>
+                </div>
+              </div>
+            )}
             <div className="flex justify-end gap-3 pt-2">
               <button onClick={() => setShowEdit(null)} className="rounded-xl border border-white/15 px-4 py-2 text-sm text-blue-200/70 hover:bg-white/8 transition-colors">Annuler</button>
               <button 

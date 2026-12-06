@@ -12,7 +12,10 @@ async function fetchProjects(token: string, apiBase: string): Promise<Project[]>
     });
     if (!res.ok) return [];
     const json = await res.json();
-    return (json?.data ?? []) as Project[];
+    const inner = json?.data;
+    if (Array.isArray(inner)) return inner;
+    if (inner?.data && Array.isArray(inner.data)) return inner.data;
+    return [];
   } catch {
     return [];
   }

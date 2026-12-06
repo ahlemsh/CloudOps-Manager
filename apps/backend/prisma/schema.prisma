@@ -157,6 +157,10 @@ model Server {
   created_at     DateTime     @default(now())
   updated_at     DateTime     @updatedAt
 
+  // Cloud Provider Integration (for real metrics collection)
+  cloud_instance_id String?  // EC2 Instance ID, Azure VM ID, etc.
+  cloud_region      String?  // AWS region (us-east-1, etc.)
+  
   // Relations
   environment  Environment @relation(fields: [environment_id], references: [id], onDelete: Cascade)
   applications Application[]

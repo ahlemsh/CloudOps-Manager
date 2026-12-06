@@ -104,6 +104,8 @@ export class ServersService {
         storage_gb: dto.storageGb,
         status: dto.status,
         environment_id: dto.environmentId,
+        cloud_instance_id: dto.cloudInstanceId,
+        cloud_region: dto.cloudRegion,
       },
       include: {
         environment: { select: { id: true, name: true, type: true } },
@@ -142,6 +144,8 @@ export class ServersService {
         ...(dto.storageGb !== undefined && { storage_gb: dto.storageGb }),
         ...(dto.status !== undefined && { status: dto.status }),
         ...(dto.environmentId !== undefined && { environment_id: dto.environmentId }),
+        ...(dto.cloudInstanceId !== undefined && { cloud_instance_id: dto.cloudInstanceId }),
+        ...(dto.cloudRegion !== undefined && { cloud_region: dto.cloudRegion }),
       },
       include: {
         environment: { select: { id: true, name: true, type: true } },

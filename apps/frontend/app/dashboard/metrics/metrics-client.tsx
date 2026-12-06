@@ -22,6 +22,7 @@ interface ServerItem {
   status: string;
   provider: string;
   region: string;
+  ram_gb: number;
 }
 
 interface GlobalMetrics {
@@ -132,7 +133,9 @@ export default function MetricsClient({ servers, globalMetrics, token, apiBase }
       });
       if (!res.ok) throw new Error("Erreur lors du chargement des métriques");
       const json = await res.json();
-      const data = (json?.data ?? []) as Metric[];
+      // Handle nested response: {data: {data: [...], meta: {}}} or {data: [...]}
+      const raw = json?.data ?? json;
+      const data = Array.isArray(raw) ? raw : (Array.isArray(raw?.data) ? raw.data : []) as Metric[];
       setMetrics(data);
       if (data.length > 0) setLatestMetric(data[0]);
     } catch (e: unknown) {
@@ -152,7 +155,11 @@ export default function MetricsClient({ servers, globalMetrics, token, apiBase }
       const json = await res.json();
       const data = (json?.data ?? json) as Metric;
       setLatestMetric(data);
-      setMetrics((prev) => [data, ...prev.filter((m) => m.id !== data.id)]);
+      // Guard: prev must be an array
+      setMetrics((prev) => {
+        const list = Array.isArray(prev) ? prev : [];
+        return [data, ...list.filter((m) => m.id !== data.id)];
+      });
     } catch {
       // silent fail on auto-refresh
     }
@@ -391,10 +398,16 @@ export default function MetricsClient({ servers, globalMetrics, token, apiBase }
                 <Activity size={20} className="text-indigo-600" />
                 <h3 className="text-sm font-semibold text-blue-200/80">RAM</h3>
               </div>
-              <p className="text-3xl font-bold text-white mb-3">
+              <p className="text-3xl font-bold text-white mb-1">
                 {latestMetric.ram_percent.toFixed(1)}
                 <span className="text-lg text-blue-200/40">%</span>
               </p>
+              {currentServer?.ram_gb && (
+                <p className="text-sm text-blue-200/50 mb-3">
+                  {((latestMetric.ram_percent / 100) * currentServer.ram_gb).toFixed(1)} GB
+                  <span className="text-blue-200/30"> / {currentServer.ram_gb} GB</span>
+                </p>
+              )}
               <ProgressBar value={latestMetric.ram_percent} color="bg-indigo-500" />
               <div className="mt-3 flex items-center gap-2">
                 {metrics.length > 1 && (
@@ -503,8 +516,13 @@ export default function MetricsClient({ servers, globalMetrics, token, apiBase }
                         <p className="text-xs text-blue-200/60 mb-1">RAM</p>
                         <div className="flex items-center gap-2">
                           <ProgressBar value={m.ram_percent} color="bg-indigo-500" />
-                          <span className="text-xs font-medium text-white w-12 text-right">
+                          <span className="text-xs font-medium text-white w-20 text-right">
                             {m.ram_percent.toFixed(1)}%
+                            {currentServer?.ram_gb && (
+                              <span className="block text-blue-200/40 text-[10px]">
+                                {((m.ram_percent / 100) * currentServer.ram_gb).toFixed(1)} GB
+                              </span>
+                            )}
                           </span>
                         </div>
                       </div>

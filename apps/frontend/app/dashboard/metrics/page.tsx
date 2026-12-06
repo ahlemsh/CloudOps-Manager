@@ -10,6 +10,7 @@ interface Server {
   status: string;
   provider: string;
   region: string;
+  ram_gb: number;
 }
 
 interface GlobalMetrics {
@@ -28,6 +29,14 @@ interface GlobalMetrics {
   }>;
 }
 
+function unwrapList<T>(json: unknown): T[] {
+  const inner = (json as Record<string, unknown>)?.data;
+  if (Array.isArray(inner)) return inner as T[];
+  if (inner && Array.isArray((inner as Record<string, unknown>).data))
+    return (inner as Record<string, unknown>).data as T[];
+  return [];
+}
+
 async function fetchServers(token: string, apiBase: string): Promise<Server[]> {
   try {
     const res = await fetch(`${apiBase}/servers`, {
@@ -35,8 +44,7 @@ async function fetchServers(token: string, apiBase: string): Promise<Server[]> {
       cache: "no-store",
     });
     if (!res.ok) return [];
-    const json = await res.json();
-    return (json?.data ?? []) as Server[];
+    return unwrapList<Server>(await res.json());
   } catch {
     return [];
   }
@@ -49,7 +57,7 @@ async function fetchGlobalMetrics(token: string, apiBase: string): Promise<Globa
       cache: "no-store",
     });
     if (!res.ok) return null;
-    const json = await res.json();
+    const json = await res.json() as Record<string, unknown>;
     return (json?.data ?? json) as GlobalMetrics;
   } catch {
     return null;
@@ -58,7 +66,6 @@ async function fetchGlobalMetrics(token: string, apiBase: string): Promise<Globa
 
 export default async function MetricsPage() {
   const session = await getServerSession(authOptions);
-
   if (!session?.backendToken) redirect("/login");
 
   const apiBase = getApiBaseUrl(process.env.BACKEND_URL);
@@ -69,7 +76,7 @@ export default async function MetricsPage() {
 
   return (
     <MetricsClient
-      servers={Array.isArray(servers) ? servers : []}
+      servers={servers}
       globalMetrics={globalMetrics}
       token={session.backendToken}
       apiBase={apiBase}
