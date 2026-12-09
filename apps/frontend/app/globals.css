@@ -154,3 +154,56 @@ body {
 .auth-node-left { left: 6%; bottom: 4.8rem; transform: rotate(-10deg); }
 .auth-node-right { right: 7%; bottom: 6.2rem; transform: rotate(9deg); }
 .auth-platform { position: absolute; z-index: 1; left: 28%; right: 20%; bottom: 0.75rem; height: 2.4rem; border: 1px solid #1e9dff; border-radius: 50%; box-shadow: 0 0 25px #0784ee, inset 0 0 15px #0876e2; }
+
+/* ================================================================
+   DASHBOARD THEME TOKENS — added for day/night mode
+   All existing rules above are untouched.
+   ================================================================ */
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Light values (new) */
+:root {
+  --dash-bg: #F5F7FB;
+  --dash-surface: #FFFFFF;
+  --dash-surface-2: #EEF2F8;
+  --dash-line: #DCE3EE;
+  --dash-fg: #0B1B3A;
+  --dash-muted: #55657F;
+  --dash-hover: #E7ECF5;
+  --dash-track: #DCE3EE;
+  --dash-accent-text: #C2410C;
+}
+
+/* Dark values — exact colors the dashboard uses today */
+.dark {
+  --dash-bg: #061a3c;
+  --dash-surface: #0a2550;
+  --dash-surface-2: #082050;
+  --dash-line: rgba(255,255,255,0.10);
+  --dash-fg: #ffffff;
+  --dash-muted: rgba(147,180,220,0.80);
+  --dash-hover: rgba(255,255,255,0.07);
+  --dash-track: rgba(255,255,255,0.10);
+  --dash-accent-text: #fb923c;
+}
+
+@theme inline {
+  --color-bg: var(--dash-bg);
+  --color-surface: var(--dash-surface);
+  --color-surface-2: var(--dash-surface-2);
+  --color-line: var(--dash-line);
+  --color-fg: var(--dash-fg);
+  --color-muted: var(--dash-muted);
+  --color-hover: var(--dash-hover);
+  --color-track: var(--dash-track);
+  --color-accent-text: var(--dash-accent-text);
+}
+
+/* Smooth theme transition (briefly applied by ThemeToggle) */
+.theme-transition,
+.theme-transition *,
+.theme-transition *::before,
+.theme-transition *::after {
+  transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease !important;
+}

@@ -4,6 +4,13 @@ declare module "next-auth" {
   interface Session {
     backendToken?: string;
     error?: "RefreshAccessTokenError";
+    user?: {
+      name?: string | null;
+      email?: string | null;
+      image?: string | null;
+      id?: string;
+      role?: string;
+    };
   }
 
   interface User {
@@ -17,6 +24,9 @@ declare module "next-auth/jwt" {
     backendToken?: string;
     backendRefreshToken?: string;
     backendTokenExpiresAt?: number;
+    userId?: string;
+    userRole?: string;
+    userEmail?: string;
     error?: "RefreshAccessTokenError";
   }
 }

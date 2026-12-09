@@ -1,5 +1,4 @@
 "use client";
-
 import { useRouter } from "next/navigation";
 import { Server, AppWindow, Bell, FolderKanban } from "lucide-react";
 
@@ -7,31 +6,15 @@ export default function QuickActions() {
   const router = useRouter();
 
   const actions = [
-    { 
-      label: "Nouveau serveur", 
-      path: "/dashboard/servers?create=true",
-      icon: Server 
-    },
-    { 
-      label: "Nouveau projet", 
-      path: "/dashboard/projects?create=true",
-      icon: FolderKanban 
-    },
-    { 
-      label: "Déployer une appli", 
-      path: "/dashboard/applications?create=true",
-      icon: AppWindow 
-    },
-    { 
-      label: "Nouvelle règle d'alerte", 
-      path: "/dashboard/alerts?tab=rules&create=true",
-      icon: Bell 
-    },
+    { label: "Nouveau serveur",        path: "/dashboard/servers?create=true",           icon: Server },
+    { label: "Nouveau projet",         path: "/dashboard/projects?create=true",          icon: FolderKanban },
+    { label: "Déployer une appli",     path: "/dashboard/applications?create=true",      icon: AppWindow },
+    { label: "Nouvelle règle d'alerte", path: "/dashboard/alerts?tab=rules&create=true", icon: Bell },
   ];
 
   return (
-    <div className="rounded-2xl border border-white/15 bg-[#0a2550]/90 p-6 shadow-sm backdrop-blur-sm">
-      <h2 className="mb-4 text-sm font-semibold text-white">Actions rapides</h2>
+    <div className="rounded-2xl border border-line bg-surface p-6 shadow-sm">
+      <h2 className="mb-4 text-sm font-semibold text-fg">Actions rapides</h2>
       <div className="flex flex-wrap gap-3">
         {actions.map(({ label, path, icon: Icon }) => (
           <button

@@ -2,9 +2,10 @@
 
 import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { Menu, Search, Bell, ChevronDown, LogOut, User, Settings, X } from "lucide-react";
+import { Menu, Search, Bell, ChevronDown, LogOut, User, X } from "lucide-react";
 import { useSession, signOut } from "next-auth/react";
 import { sidebarStore } from "@/lib/sidebarStore";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 
 export default function Topbar() {
   const { data: session } = useSession();
@@ -28,88 +29,92 @@ export default function Topbar() {
   }, []);
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-slate-200/80 bg-white/95 backdrop-blur px-4 sm:px-6 shadow-sm">
+    <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-line bg-surface/95 backdrop-blur px-4 sm:px-6 shadow-sm">
 
       {/* Hamburger mobile */}
       <button
         onClick={() => sidebarStore.set(true)}
-        className="flex h-9 w-9 items-center justify-center rounded-xl hover:bg-slate-100 text-slate-600 transition-colors md:hidden shrink-0"
+        className="flex h-9 w-9 items-center justify-center rounded-xl hover:bg-hover text-muted transition-colors md:hidden shrink-0"
         aria-label="Ouvrir le menu"
       >
         <Menu size={20} />
       </button>
 
       {/* Search */}
-      <div className="flex flex-1 max-w-md items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 transition-all focus-within:border-blue-400 focus-within:bg-white focus-within:ring-2 focus-within:ring-blue-100">
-        <Search size={15} className="shrink-0 text-slate-400" />
+      <div className="flex flex-1 max-w-md items-center gap-2 rounded-xl border border-line bg-surface-2 px-3 py-2 transition-all focus-within:border-blue-400 focus-within:ring-2 focus-within:ring-blue-400/20">
+        <Search size={15} className="shrink-0 text-muted" />
         <input
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Rechercher un serveur, projet..."
-          className="flex-1 bg-transparent text-sm text-slate-700 placeholder:text-slate-400 outline-none"
+          className="flex-1 bg-transparent text-sm text-fg placeholder:text-muted outline-none"
         />
         {query && (
-          <button onClick={() => setQuery("")} className="shrink-0 text-slate-400 hover:text-slate-600">
+          <button onClick={() => setQuery("")} className="shrink-0 text-muted hover:text-fg">
             <X size={14} />
           </button>
         )}
       </div>
 
       <div className="flex items-center gap-2 ml-auto">
+        {/* Theme toggle */}
+        <ThemeToggle />
+
         {/* Notifications */}
-        <button 
+        <button
           onClick={() => router.push("/dashboard/alerts")}
-          className="relative flex h-9 w-9 items-center justify-center rounded-xl hover:bg-slate-100 text-slate-600 transition-colors"
+          className="relative flex h-9 w-9 items-center justify-center rounded-xl hover:bg-hover text-muted transition-colors"
+          aria-label="Alertes"
         >
           <Bell size={18} />
-          <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-orange-500 ring-2 ring-white" />
+          <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-orange-500 ring-2 ring-surface" />
         </button>
 
         {/* User dropdown */}
         <div ref={dropdownRef} className="relative">
           <button
             onClick={() => setDropdownOpen((prev) => !prev)}
-            className="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 transition-all hover:bg-white hover:border-slate-300 hover:shadow-sm"
+            className="flex items-center gap-2.5 rounded-xl border border-line bg-surface-2 px-2.5 py-1.5 transition-all hover:bg-hover hover:border-line"
           >
             <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-blue-700 to-blue-500 text-xs font-bold text-white">
               {initials}
             </span>
-            <span className="hidden max-w-28 truncate text-sm font-medium text-slate-700 sm:block">
+            <span className="hidden max-w-28 truncate text-sm font-medium text-fg sm:block">
               {name}
             </span>
             <ChevronDown
               size={14}
-              className={`text-slate-400 transition-transform duration-200 ${dropdownOpen ? "rotate-180" : ""}`}
+              className={`text-muted transition-transform duration-200 ${dropdownOpen ? "rotate-180" : ""}`}
             />
           </button>
 
           {dropdownOpen && (
-            <div className="absolute right-0 top-full mt-2 w-52 rounded-2xl border border-slate-200 bg-white shadow-xl shadow-slate-200/60 overflow-hidden z-50">
+            <div className="absolute right-0 top-full mt-2 w-52 rounded-2xl border border-line bg-surface shadow-xl overflow-hidden z-50">
               {/* User info */}
-              <div className="px-4 py-3 border-b border-slate-100">
-                <p className="text-xs text-slate-500">Connecté en tant que</p>
-                <p className="text-sm font-semibold text-slate-800 truncate mt-0.5">{email}</p>
+              <div className="px-4 py-3 border-b border-line">
+                <p className="text-xs text-muted">Connecté en tant que</p>
+                <p className="text-sm font-semibold text-fg truncate mt-0.5">{email}</p>
               </div>
 
               {/* Menu items */}
               <div className="py-1.5">
-                <button 
+                <button
                   onClick={() => {
                     router.push("/dashboard/settings");
-                    setShowUserMenu(false);
+                    setDropdownOpen(false);
                   }}
-                  className="flex w-full items-center gap-3 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 transition-colors"
+                  className="flex w-full items-center gap-3 px-4 py-2.5 text-sm text-fg hover:bg-hover transition-colors"
                 >
-                  <User size={15} className="text-slate-400" />
+                  <User size={15} className="text-muted" />
                   Mon compte
                 </button>
               </div>
 
-              <div className="border-t border-slate-100 py-1.5">
+              <div className="border-t border-line py-1.5">
                 <button
                   onClick={() => signOut({ callbackUrl: "/login" })}
-                  className="flex w-full items-center gap-3 px-4 py-2.5 text-sm font-medium text-red-600 hover:bg-red-50 transition-colors"
+                  className="flex w-full items-center gap-3 px-4 py-2.5 text-sm font-medium text-red-600 dark:text-red-400 hover:bg-hover transition-colors"
                 >
                   <LogOut size={15} />
                   Se déconnecter

@@ -10,9 +10,16 @@ export const metadata: Metadata = {
   title: "CloudOps Manager",
 };
 
+// Blocking script: sets the .dark class before first paint — no flash.
+// Default is "dark" (current look) when nothing is stored.
+const themeScript = `(function(){try{var s=localStorage.getItem('cloudops-theme');if(s==='light'){document.documentElement.classList.remove('dark');}else{document.documentElement.classList.add('dark');}}catch(e){}})();`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr" className={`${geistSans.variable} ${geistMono.variable}`}>
+    <html lang="fr" className={`${geistSans.variable} ${geistMono.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body>
         <Providers>{children}</Providers>
       </body>

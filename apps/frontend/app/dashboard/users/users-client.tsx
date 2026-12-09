@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import {
-  UserPlus, Pencil, Trash2, Shield, CheckCircle2,
-  XCircle, Search, X, ChevronDown, Loader2, AlertTriangle,
+  UserPlus, Pencil, Trash2, Shield, CircleCheck,
+  CircleX, Search, X, ChevronDown, LoaderCircle, TriangleAlert,
 } from "lucide-react";
 
 export type RoleName = "ADMIN" | "DEVOPS" | "VIEWER";
@@ -44,11 +44,11 @@ function RoleBadge({ role }: { role: RoleName }) {
 function StatusBadge({ active }: { active: boolean }) {
   return active ? (
     <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/30 bg-emerald-500/20 px-2.5 py-0.5 text-xs font-medium text-emerald-300">
-      <CheckCircle2 size={10} /> Actif
+      <CircleCheck size={10} /> Actif
     </span>
   ) : (
     <span className="inline-flex items-center gap-1 rounded-full border border-red-400/30 bg-red-500/20 px-2.5 py-0.5 text-xs font-medium text-red-300">
-      <XCircle size={10} /> Inactif
+      <CircleX size={10} /> Inactif
     </span>
   );
 }
@@ -77,7 +77,6 @@ export default function UsersClient({ initialUsers, token, apiBase }: Props) {
   const [users, setUsers] = useState<User[]>(initialUsers);
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState<RoleName | "ALL">("ALL");
-  const [isPending, startTransition] = useTransition();
 
   const [showCreate, setShowCreate] = useState(false);
   const [showEdit, setShowEdit] = useState<User | null>(null);
@@ -180,7 +179,7 @@ export default function UsersClient({ initialUsers, token, apiBase }: Props) {
       {/* Notifications */}
       {success && (
         <div className="flex items-center gap-2 rounded-xl border border-emerald-400/30 bg-emerald-500/15 px-4 py-3 text-sm text-emerald-300">
-          <CheckCircle2 size={15} /> {success}
+          <CircleCheck size={15} /> {success}
         </div>
       )}
 
@@ -339,7 +338,7 @@ export default function UsersClient({ initialUsers, token, apiBase }: Props) {
             <div className="flex justify-end gap-3 pt-2">
               <button onClick={() => setShowCreate(false)} className="rounded-xl border border-white/15 px-4 py-2 text-sm text-blue-200/70 hover:bg-white/8 transition-colors">Annuler</button>
               <button onClick={handleCreate} disabled={loading} className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-orange-500 to-orange-400 px-5 py-2 text-sm font-semibold text-white disabled:opacity-50 transition-all">
-                {loading && <Loader2 size={14} className="animate-spin" />} Créer
+                {loading && <LoaderCircle size={14} className="animate-spin" />} Créer
               </button>
             </div>
           </div>
@@ -378,7 +377,7 @@ export default function UsersClient({ initialUsers, token, apiBase }: Props) {
             <div className="flex justify-end gap-3 pt-2">
               <button onClick={() => setShowEdit(null)} className="rounded-xl border border-white/15 px-4 py-2 text-sm text-blue-200/70 hover:bg-white/8 transition-colors">Annuler</button>
               <button onClick={handleEdit} disabled={loading} className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-blue-500 px-5 py-2 text-sm font-semibold text-white disabled:opacity-50 transition-all">
-                {loading && <Loader2 size={14} className="animate-spin" />} Enregistrer
+                {loading && <LoaderCircle size={14} className="animate-spin" />} Enregistrer
               </button>
             </div>
           </div>
@@ -412,7 +411,7 @@ export default function UsersClient({ initialUsers, token, apiBase }: Props) {
             <div className="flex justify-end gap-3 pt-2">
               <button onClick={() => setShowRole(null)} className="rounded-xl border border-white/15 px-4 py-2 text-sm text-blue-200/70 hover:bg-white/8 transition-colors">Annuler</button>
               <button onClick={handleRole} disabled={loading || newRole === showRole.role} className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-purple-600 to-purple-500 px-5 py-2 text-sm font-semibold text-white disabled:opacity-50 transition-all">
-                {loading && <Loader2 size={14} className="animate-spin" />} Appliquer
+                {loading && <LoaderCircle size={14} className="animate-spin" />} Appliquer
               </button>
             </div>
           </div>
@@ -425,9 +424,9 @@ export default function UsersClient({ initialUsers, token, apiBase }: Props) {
           <div className="space-y-5">
             {error && <p className="rounded-xl bg-red-500/15 border border-red-400/30 px-4 py-2.5 text-sm text-red-300">{error}</p>}
             <div className="flex items-start gap-3 rounded-xl border border-red-400/20 bg-red-500/10 p-4">
-              <AlertTriangle size={18} className="shrink-0 text-red-400 mt-0.5" />
+              <TriangleAlert size={18} className="shrink-0 text-red-400 mt-0.5" />
               <p className="text-sm text-red-200">
-                Vous êtes sur le point de supprimer définitivement l'utilisateur{" "}
+                Vous êtes sur le point de supprimer définitivement l&apos;utilisateur{" "}
                 <strong className="text-white">{showDelete.first_name} {showDelete.last_name}</strong>{" "}
                 ({showDelete.email}). Cette action est irréversible.
               </p>
@@ -435,7 +434,7 @@ export default function UsersClient({ initialUsers, token, apiBase }: Props) {
             <div className="flex justify-end gap-3">
               <button onClick={() => setShowDelete(null)} className="rounded-xl border border-white/15 px-4 py-2 text-sm text-blue-200/70 hover:bg-white/8 transition-colors">Annuler</button>
               <button onClick={handleDelete} disabled={loading} className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-red-600 to-red-500 px-5 py-2 text-sm font-semibold text-white disabled:opacity-50 transition-all">
-                {loading && <Loader2 size={14} className="animate-spin" />} Supprimer
+                {loading && <LoaderCircle size={14} className="animate-spin" />} Supprimer
               </button>
             </div>
           </div>

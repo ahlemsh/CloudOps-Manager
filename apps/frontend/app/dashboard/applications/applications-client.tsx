@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState, useEffect, useRef } from "react";
 import { useSession } from "next-auth/react";
@@ -40,9 +40,9 @@ interface Props {
 }
 
 const STATUS_CONFIG: Record<AppStatus, { label: string; cls: string; dot: string }> = {
-  DEPLOYING: { label: "En déploiement", cls: "bg-blue-500/20 text-blue-200 border-blue-400/30", dot: "bg-blue-400" },
+  DEPLOYING: { label: "En déploiement", cls: "bg-blue-500/20 text-muted border-blue-400/30", dot: "bg-blue-400" },
   RUNNING: { label: "Actif", cls: "bg-emerald-500/20 text-emerald-200 border-emerald-400/30", dot: "bg-emerald-400" },
-  STOPPED: { label: "Arrêté", cls: "bg-slate-500/20 text-slate-300 border-slate-400/30", dot: "bg-slate-400" },
+  STOPPED: { label: "Arrêté", cls: "bg-slate-500/20 text-muted border-slate-400/30", dot: "bg-slate-400" },
   FAILED: { label: "Échec", cls: "bg-red-500/20 text-red-200 border-red-400/30", dot: "bg-red-400" },
   ROLLING_BACK: { label: "Rollback", cls: "bg-amber-500/20 text-amber-200 border-amber-400/30", dot: "bg-amber-400" },
 };
@@ -61,10 +61,10 @@ function Modal({ title, onClose, children }: { title: string; onClose: () => voi
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative w-full max-w-md rounded-2xl border border-white/15 bg-gradient-to-b from-[#061a3c] to-[#082050] shadow-2xl">
-        <div className="flex items-center justify-between border-b border-white/10 px-6 py-4">
-          <h3 className="text-base font-semibold text-white">{title}</h3>
-          <button onClick={onClose} className="rounded-lg p-1.5 text-blue-200/60 hover:bg-[#0a2550]/90/10 hover:text-white transition-colors">
+      <div className="relative w-full max-w-md rounded-2xl border border-line bg-gradient-to-b from-[#061a3c] to-[#082050] shadow-2xl">
+        <div className="flex items-center justify-between border-b border-line px-6 py-4">
+          <h3 className="text-base font-semibold text-fg">{title}</h3>
+          <button onClick={onClose} className="rounded-lg p-1.5 text-muted hover:bg-surface/10 hover:text-fg transition-colors">
             <X size={16} />
           </button>
         </div>
@@ -74,8 +74,8 @@ function Modal({ title, onClose, children }: { title: string; onClose: () => voi
   );
 }
 
-const inputCls = "w-full rounded-xl border border-white/15 bg-[#061a3c]/90 px-4 py-2.5 text-sm text-white placeholder:text-blue-200/40 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 transition-all";
-const labelCls = "block text-xs font-semibold uppercase tracking-wider text-blue-200/60 mb-1.5";
+const inputCls = "w-full rounded-xl border border-line bg-surface-2 px-4 py-2.5 text-sm text-fg placeholder:text-muted outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 transition-all";
+const labelCls = "block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5";
 
 export default function ApplicationsClient({ initialApplications, token, apiBase }: Props) {
   const { data: session } = useSession();
@@ -104,16 +104,10 @@ export default function ApplicationsClient({ initialApplications, token, apiBase
   const [editForm, setEditForm] = useState({ version: "", status: "RUNNING" as AppStatus });
 
   useEffect(() => {
-    fetchServers();
-    fetchEnvironments();
-  }, []);
-
-  // Ouvrir le modal immédiatement si ?create=true (même si servers/environments pas encore chargés)
-  useEffect(() => {
     if (!hasOpenedModal.current && searchParams.get("create") === "true" && canModify) {
-      console.log("Applications - Ouverture immédiate du modal");
-      setShowDeploy(true);
       hasOpenedModal.current = true;
+      const raf = requestAnimationFrame(() => setShowDeploy(true));
+      return () => cancelAnimationFrame(raf);
     }
   }, [searchParams, canModify]);
 
@@ -173,6 +167,13 @@ export default function ApplicationsClient({ initialApplications, token, apiBase
       setEnvironments([]);
     }
   }
+
+  // Initial load — after function declarations so the analyser can see them
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => { fetchServers(); fetchEnvironments(); });
+    return () => cancelAnimationFrame(raf);
+  }, []);
 
   async function handleDeploy() {
     setLoading(true);
@@ -256,11 +257,11 @@ export default function ApplicationsClient({ initialApplications, token, apiBase
       )}
 
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/15 bg-[#0a2550]/90 px-6 py-5 backdrop-blur-sm">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-surface px-6 py-5 backdrop-blur-sm">
         <div>
           <p className="text-sm font-semibold uppercase tracking-widest text-orange-300">Déploiements</p>
-          <h1 className="mt-0.5 text-2xl font-bold text-white">Gestion des applications</h1>
-          <p className="mt-1 text-sm text-blue-200/60">
+          <h1 className="mt-0.5 text-2xl font-bold text-fg">Gestion des applications</h1>
+          <p className="mt-1 text-sm text-muted">
             {applications.length} application{applications.length > 1 ? "s" : ""} déployée{applications.length > 1 ? "s" : ""}
           </p>
         </div>
@@ -280,17 +281,17 @@ export default function ApplicationsClient({ initialApplications, token, apiBase
 
       {/* Filtres */}
       <div className="flex flex-wrap gap-3">
-        <div className="flex flex-1 min-w-48 items-center gap-2 rounded-xl border border-white/15 bg-[#0a2550]/90 px-3 py-2 focus-within:border-blue-400 transition-all">
-          <Search size={15} className="shrink-0 text-blue-200/40" />
+        <div className="flex flex-1 min-w-48 items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2 focus-within:border-blue-400 transition-all">
+          <Search size={15} className="shrink-0 text-muted" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Rechercher par nom…"
-            className="flex-1 bg-transparent text-sm text-white placeholder:text-blue-200/40 outline-none"
+            className="flex-1 bg-transparent text-sm text-fg placeholder:text-muted outline-none"
           />
           {search && (
-            <button onClick={() => setSearch("")} className="text-blue-200/40 hover:text-white">
+            <button onClick={() => setSearch("")} className="text-muted hover:text-fg">
               <X size={13} />
             </button>
           )}
@@ -300,55 +301,55 @@ export default function ApplicationsClient({ initialApplications, token, apiBase
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as AppStatus | "ALL")}
-            className="appearance-none rounded-xl border border-white/15 bg-[#0a2550]/90 pl-3 pr-8 py-2 text-sm text-white outline-none focus:border-blue-400 transition-all cursor-pointer"
+            className="appearance-none rounded-xl border border-line bg-surface pl-3 pr-8 py-2 text-sm text-fg outline-none focus:border-blue-400 transition-all cursor-pointer"
           >
-            <option value="ALL" className="bg-[#061a3c]">Tous les statuts</option>
-            <option value="DEPLOYING" className="bg-[#061a3c]">En déploiement</option>
-            <option value="RUNNING" className="bg-[#061a3c]">Actif</option>
-            <option value="STOPPED" className="bg-[#061a3c]">Arrêté</option>
-            <option value="FAILED" className="bg-[#061a3c]">Échec</option>
-            <option value="ROLLING_BACK" className="bg-[#061a3c]">Rollback</option>
+            <option value="ALL" className="bg-surface-2">Tous les statuts</option>
+            <option value="DEPLOYING" className="bg-surface-2">En déploiement</option>
+            <option value="RUNNING" className="bg-surface-2">Actif</option>
+            <option value="STOPPED" className="bg-surface-2">Arrêté</option>
+            <option value="FAILED" className="bg-surface-2">Échec</option>
+            <option value="ROLLING_BACK" className="bg-surface-2">Rollback</option>
           </select>
-          <ChevronDown size={13} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-blue-200/50" />
+          <ChevronDown size={13} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-muted" />
         </div>
 
         <div className="relative">
           <select
             value={serverFilter}
             onChange={(e) => setServerFilter(e.target.value)}
-            className="appearance-none rounded-xl border border-white/15 bg-[#0a2550]/90 pl-3 pr-8 py-2 text-sm text-white outline-none focus:border-blue-400 transition-all cursor-pointer"
+            className="appearance-none rounded-xl border border-line bg-surface pl-3 pr-8 py-2 text-sm text-fg outline-none focus:border-blue-400 transition-all cursor-pointer"
           >
-            <option value="ALL" className="bg-[#061a3c]">Tous les serveurs</option>
+            <option value="ALL" className="bg-surface-2">Tous les serveurs</option>
             {servers.map((s) => (
-              <option key={s.id} value={s.id} className="bg-[#061a3c]">
+              <option key={s.id} value={s.id} className="bg-surface-2">
                 {s.name}
               </option>
             ))}
           </select>
-          <ChevronDown size={13} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-blue-200/50" />
+          <ChevronDown size={13} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-muted" />
         </div>
 
         <div className="relative">
           <select
             value={envFilter}
             onChange={(e) => setEnvFilter(e.target.value)}
-            className="appearance-none rounded-xl border border-white/15 bg-[#0a2550]/90 pl-3 pr-8 py-2 text-sm text-white outline-none focus:border-blue-400 transition-all cursor-pointer"
+            className="appearance-none rounded-xl border border-line bg-surface pl-3 pr-8 py-2 text-sm text-fg outline-none focus:border-blue-400 transition-all cursor-pointer"
           >
-            <option value="ALL" className="bg-[#061a3c]">Tous les environnements</option>
+            <option value="ALL" className="bg-surface-2">Tous les environnements</option>
             {environments.map((env) => (
-              <option key={env.id} value={env.id} className="bg-[#061a3c]">
+              <option key={env.id} value={env.id} className="bg-surface-2">
                 {env.name}
               </option>
             ))}
           </select>
-          <ChevronDown size={13} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-blue-200/50" />
+          <ChevronDown size={13} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-muted" />
         </div>
       </div>
 
       {/* Tableau */}
-      <div className="overflow-hidden rounded-2xl border border-white/15 bg-[#0a2550]/90 shadow-sm">
+      <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
         {filtered.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-20 text-blue-200/40">
+          <div className="flex flex-col items-center justify-center py-20 text-muted">
             <AppWindow size={36} className="mb-3 opacity-30" />
             <p className="text-sm">Aucune application trouvée</p>
           </div>
@@ -356,9 +357,9 @@ export default function ApplicationsClient({ initialApplications, token, apiBase
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-white/10 bg-white/5/60">
+                <tr className="border-b border-line bg-hover/60">
                   {["Application", "Version", "Statut", "Serveur", "Environnement", "Déployé le", "Actions"].map((h) => (
-                    <th key={h} className="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-blue-200/40">
+                    <th key={h} className="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-muted">
                       {h}
                     </th>
                   ))}
@@ -366,26 +367,26 @@ export default function ApplicationsClient({ initialApplications, token, apiBase
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {filtered.map((app) => (
-                  <tr key={app.id} className="hover:bg-white/5/60 transition-colors group">
+                  <tr key={app.id} className="hover:bg-hover/60 transition-colors group">
                     <td className="px-5 py-4">
                       <div className="flex items-center gap-3">
                         <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-orange-50 border border-orange-100">
                           <AppWindow size={16} className="text-orange-600" />
                         </span>
                         <div>
-                          <p className="font-medium text-white">{app.name}</p>
+                          <p className="font-medium text-fg">{app.name}</p>
                         </div>
                       </div>
                     </td>
                     <td className="px-5 py-4">
-                      <span className="font-mono text-xs text-blue-200/60">{app.version}</span>
+                      <span className="font-mono text-xs text-muted">{app.version}</span>
                     </td>
                     <td className="px-5 py-4">
                       <StatusBadge status={app.status} />
                     </td>
-                    <td className="px-5 py-4 text-blue-200/60">{app.server?.name ?? "—"}</td>
-                    <td className="px-5 py-4 text-blue-200/60">{app.environment?.name ?? "—"}</td>
-                    <td className="px-5 py-4 text-xs text-blue-200/40">
+                    <td className="px-5 py-4 text-muted">{app.server?.name ?? "—"}</td>
+                    <td className="px-5 py-4 text-muted">{app.environment?.name ?? "—"}</td>
+                    <td className="px-5 py-4 text-xs text-muted">
                       {new Date(app.deployed_at).toLocaleString("fr-FR", {
                         day: "2-digit",
                         month: "2-digit",
@@ -400,7 +401,7 @@ export default function ApplicationsClient({ initialApplications, token, apiBase
                           <button
                             title="Démarrer"
                             onClick={() => handleQuickAction(app, "RUNNING")}
-                            className="rounded-lg p-1.5 text-blue-200/40 hover:bg-emerald-50 hover:text-emerald-600 transition-colors"
+                            className="rounded-lg p-1.5 text-muted hover:bg-emerald-50 hover:text-emerald-600 transition-colors"
                           >
                             <Play size={14} />
                           </button>
@@ -409,7 +410,7 @@ export default function ApplicationsClient({ initialApplications, token, apiBase
                           <button
                             title="Arrêter"
                             onClick={() => handleQuickAction(app, "STOPPED")}
-                            className="rounded-lg p-1.5 text-blue-200/40 hover:bg-white/8 hover:text-blue-200/70 transition-colors"
+                            className="rounded-lg p-1.5 text-muted hover:bg-hover hover:text-muted transition-colors"
                           >
                             <Square size={14} />
                           </button>
@@ -418,7 +419,7 @@ export default function ApplicationsClient({ initialApplications, token, apiBase
                           <button
                             title="Redémarrer"
                             onClick={() => handleQuickAction(app, "DEPLOYING")}
-                            className="rounded-lg p-1.5 text-blue-200/40 hover:bg-blue-50 hover:text-blue-600 transition-colors"
+                            className="rounded-lg p-1.5 text-muted hover:bg-blue-50 hover:text-blue-600 transition-colors"
                           >
                             <RotateCw size={14} />
                           </button>
@@ -431,7 +432,7 @@ export default function ApplicationsClient({ initialApplications, token, apiBase
                               setShowEdit(app);
                               setError(null);
                             }}
-                            className="rounded-lg p-1.5 text-blue-200/40 hover:bg-blue-50 hover:text-blue-600 transition-colors"
+                            className="rounded-lg p-1.5 text-muted hover:bg-blue-50 hover:text-blue-600 transition-colors"
                           >
                             <Pencil size={14} />
                           </button>
@@ -443,7 +444,7 @@ export default function ApplicationsClient({ initialApplications, token, apiBase
                               setShowDelete(app);
                               setError(null);
                             }}
-                            className="rounded-lg p-1.5 text-blue-200/40 hover:bg-red-50 hover:text-red-600 transition-colors"
+                            className="rounded-lg p-1.5 text-muted hover:bg-red-50 hover:text-red-600 transition-colors"
                           >
                             <Trash2 size={14} />
                           </button>
@@ -456,7 +457,7 @@ export default function ApplicationsClient({ initialApplications, token, apiBase
             </table>
           </div>
         )}
-        <div className="border-t border-white/10 bg-white/5/40 px-5 py-3 text-xs text-blue-200/40">
+        <div className="border-t border-line bg-hover/40 px-5 py-3 text-xs text-muted">
           {filtered.length} résultat{filtered.length > 1 ? "s" : ""} · {applications.filter((a) => a.status === "RUNNING").length}{" "}
           actif{applications.filter((a) => a.status === "RUNNING").length > 1 ? "s" : ""}
         </div>
@@ -470,7 +471,7 @@ export default function ApplicationsClient({ initialApplications, token, apiBase
               <p className="rounded-xl bg-red-50 border border-red-200 px-4 py-2.5 text-sm text-red-600">{error}</p>
             )}
             <div>
-              <label className={labelCls}>Nom de l'application</label>
+              <label className={labelCls}>Nom de l&apos;application</label>
               <input
                 className={inputCls}
                 placeholder="mon-api"
@@ -502,7 +503,7 @@ export default function ApplicationsClient({ initialApplications, token, apiBase
                     </option>
                   ))}
                 </select>
-                <ChevronDown size={13} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-blue-200/40" />
+                <ChevronDown size={13} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted" />
               </div>
             </div>
             <div>
@@ -520,13 +521,13 @@ export default function ApplicationsClient({ initialApplications, token, apiBase
                     </option>
                   ))}
                 </select>
-                <ChevronDown size={13} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-blue-200/40" />
+                <ChevronDown size={13} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted" />
               </div>
             </div>
             <div className="flex justify-end gap-3 pt-2">
               <button
                 onClick={() => setShowDeploy(false)}
-                className="rounded-xl border border-white/15 px-4 py-2 text-sm text-blue-200/70 hover:bg-white/5 transition-colors"
+                className="rounded-xl border border-line px-4 py-2 text-sm text-muted hover:bg-hover transition-colors"
               >
                 Annuler
               </button>
@@ -572,13 +573,13 @@ export default function ApplicationsClient({ initialApplications, token, apiBase
                   <option value="FAILED">Échec</option>
                   <option value="ROLLING_BACK">Rollback</option>
                 </select>
-                <ChevronDown size={13} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-blue-200/40" />
+                <ChevronDown size={13} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted" />
               </div>
             </div>
             <div className="flex justify-end gap-3 pt-2">
               <button
                 onClick={() => setShowEdit(null)}
-                className="rounded-xl border border-white/15 px-4 py-2 text-sm text-blue-200/70 hover:bg-white/5 transition-colors"
+                className="rounded-xl border border-line px-4 py-2 text-sm text-muted hover:bg-hover transition-colors"
               >
                 Annuler
               </button>
@@ -604,14 +605,14 @@ export default function ApplicationsClient({ initialApplications, token, apiBase
             <div className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4">
               <AlertTriangle size={18} className="shrink-0 text-red-500 mt-0.5" />
               <p className="text-sm text-red-700">
-                Vous êtes sur le point de supprimer définitivement l'application{" "}
+                Vous êtes sur le point de supprimer définitivement l&apos;application{" "}
                 <strong className="text-red-900">{showDelete.name}</strong> (v{showDelete.version}). Cette action est irréversible.
               </p>
             </div>
             <div className="flex justify-end gap-3">
               <button
                 onClick={() => setShowDelete(null)}
-                className="rounded-xl border border-white/15 px-4 py-2 text-sm text-blue-200/70 hover:bg-white/5 transition-colors"
+                className="rounded-xl border border-line px-4 py-2 text-sm text-muted hover:bg-hover transition-colors"
               >
                 Annuler
               </button>

@@ -1,10 +1,10 @@
-﻿"use client";
+"use client";
 
 import { useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   FolderKanban, Plus, Pencil, Trash2, ChevronDown, ChevronUp,
-  Search, X, Loader2, AlertTriangle, CheckCircle2, Server,
+  Search, X, LoaderCircle, TriangleAlert, CircleCheck, Server,
 } from "lucide-react";
 
 export type ProjectStatus = "ACTIVE" | "ARCHIVED" | "SUSPENDED";
@@ -49,12 +49,12 @@ interface Props {
 
 const STATUS_LABELS: Record<ProjectStatus, { label: string; cls: string }> = {
   ACTIVE: { label: "Actif", cls: "bg-emerald-500/20 text-emerald-200 border-emerald-400/30" },
-  ARCHIVED: { label: "Archivé", cls: "bg-slate-500/20 text-slate-300 border-slate-400/30" },
+  ARCHIVED: { label: "Archivé", cls: "bg-slate-500/20 text-muted border-slate-400/30" },
   SUSPENDED: { label: "Suspendu", cls: "bg-amber-500/20 text-amber-200 border-amber-400/30" },
 };
 
 const ENV_TYPE_LABELS: Record<EnvironmentType, { label: string; cls: string }> = {
-  DEVELOPMENT: { label: "Dev", cls: "bg-blue-500/20 text-blue-200 border-blue-400/30" },
+  DEVELOPMENT: { label: "Dev", cls: "bg-blue-500/20 text-muted border-blue-400/30" },
   STAGING: { label: "Staging", cls: "bg-purple-500/20 text-purple-200 border-purple-400/30" },
   PRODUCTION: { label: "Prod", cls: "bg-red-500/20 text-red-200 border-red-400/30" },
 };
@@ -81,10 +81,10 @@ function Modal({ title, onClose, children }: { title: string; onClose: () => voi
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative w-full max-w-md rounded-2xl border border-white/15 bg-gradient-to-b from-[#061a3c] to-[#082050] shadow-2xl">
-        <div className="flex items-center justify-between border-b border-white/10 px-6 py-4">
-          <h3 className="text-base font-semibold text-white">{title}</h3>
-          <button onClick={onClose} className="rounded-lg p-1.5 text-blue-200/60 hover:bg-[#0a2550]/90/10 hover:text-white transition-colors">
+      <div className="relative w-full max-w-md rounded-2xl border border-line bg-gradient-to-b from-[#061a3c] to-[#082050] shadow-2xl">
+        <div className="flex items-center justify-between border-b border-line px-6 py-4">
+          <h3 className="text-base font-semibold text-fg">{title}</h3>
+          <button onClick={onClose} className="rounded-lg p-1.5 text-muted hover:bg-surface/10 hover:text-fg transition-colors">
             <X size={16} />
           </button>
         </div>
@@ -94,8 +94,8 @@ function Modal({ title, onClose, children }: { title: string; onClose: () => voi
   );
 }
 
-const inputCls = "w-full rounded-xl border border-white/15 bg-[#061a3c]/90 px-4 py-2.5 text-sm text-white placeholder:text-blue-200/40 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 transition-all";
-const labelCls = "block text-xs font-semibold uppercase tracking-wider text-blue-200/60 mb-1.5";
+const inputCls = "w-full rounded-xl border border-line bg-surface-2 px-4 py-2.5 text-sm text-fg placeholder:text-muted outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 transition-all";
+const labelCls = "block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5";
 
 export default function ProjectsClient({ initialProjects, token, apiBase }: Props) {
   const searchParams = useSearchParams();
@@ -119,7 +119,8 @@ export default function ProjectsClient({ initialProjects, token, apiBase }: Prop
   // Ouvrir automatiquement le modal de création si ?create=true
   useEffect(() => {
     if (searchParams.get("create") === "true") {
-      setShowCreate(true);
+      const raf = requestAnimationFrame(() => setShowCreate(true));
+      return () => cancelAnimationFrame(raf);
     }
   }, [searchParams]);
 
@@ -234,16 +235,16 @@ export default function ProjectsClient({ initialProjects, token, apiBase }: Prop
       {/* Notifications */}
       {success && (
         <div className="flex items-center gap-2 rounded-xl border border-emerald-400/30 bg-emerald-500/15 px-4 py-3 text-sm text-emerald-300">
-          <CheckCircle2 size={15} /> {success}
+          <CircleCheck size={15} /> {success}
         </div>
       )}
 
       {/* Header + actions */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/15 bg-[#0a2550]/90 px-6 py-5 backdrop-blur-sm">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-surface px-6 py-5 backdrop-blur-sm">
         <div>
           <p className="text-sm font-semibold uppercase tracking-widest text-orange-300">Gestion</p>
-          <h1 className="mt-0.5 text-2xl font-bold text-white">Projets</h1>
-          <p className="mt-1 text-sm text-blue-200/60">{projects.length} projet{projects.length > 1 ? "s" : ""} enregistré{projects.length > 1 ? "s" : ""}</p>
+          <h1 className="mt-0.5 text-2xl font-bold text-fg">Projets</h1>
+          <p className="mt-1 text-sm text-muted">{projects.length} projet{projects.length > 1 ? "s" : ""} enregistré{projects.length > 1 ? "s" : ""}</p>
         </div>
         <button
           onClick={() => { setForm({ name: "", description: "", status: "ACTIVE" }); setShowCreate(true); setError(null); }}
@@ -255,35 +256,35 @@ export default function ProjectsClient({ initialProjects, token, apiBase }: Prop
 
       {/* Filtres */}
       <div className="flex flex-wrap gap-3">
-        <div className="flex flex-1 min-w-48 items-center gap-2 rounded-xl border border-white/15 bg-[#0a2550]/90 px-3 py-2 focus-within:border-blue-400 transition-all">
-          <Search size={15} className="shrink-0 text-blue-200/40" />
+        <div className="flex flex-1 min-w-48 items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2 focus-within:border-blue-400 transition-all">
+          <Search size={15} className="shrink-0 text-muted" />
           <input
             type="text" value={search} onChange={(e) => setSearch(e.target.value)}
             placeholder="Rechercher par nom…"
-            className="flex-1 bg-transparent text-sm text-white placeholder:text-blue-200/40 outline-none"
+            className="flex-1 bg-transparent text-sm text-fg placeholder:text-muted outline-none"
           />
-          {search && <button onClick={() => setSearch("")} className="text-blue-200/40 hover:text-white"><X size={13} /></button>}
+          {search && <button onClick={() => setSearch("")} className="text-muted hover:text-fg"><X size={13} /></button>}
         </div>
 
         <div className="relative">
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as ProjectStatus | "ALL")}
-            className="appearance-none rounded-xl border border-white/15 bg-[#0a2550]/90 pl-3 pr-8 py-2 text-sm text-white outline-none focus:border-blue-400 transition-all cursor-pointer"
+            className="appearance-none rounded-xl border border-line bg-surface pl-3 pr-8 py-2 text-sm text-fg outline-none focus:border-blue-400 transition-all cursor-pointer"
           >
-            <option value="ALL" className="bg-[#061a3c]">Tous les statuts</option>
-            <option value="ACTIVE" className="bg-[#061a3c]">Actif</option>
-            <option value="ARCHIVED" className="bg-[#061a3c]">Archivé</option>
-            <option value="SUSPENDED" className="bg-[#061a3c]">Suspendu</option>
+            <option value="ALL" className="bg-surface-2">Tous les statuts</option>
+            <option value="ACTIVE" className="bg-surface-2">Actif</option>
+            <option value="ARCHIVED" className="bg-surface-2">Archivé</option>
+            <option value="SUSPENDED" className="bg-surface-2">Suspendu</option>
           </select>
-          <ChevronDown size={13} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-blue-200/50" />
+          <ChevronDown size={13} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-muted" />
         </div>
       </div>
 
       {/* Tableau */}
-      <div className="overflow-hidden rounded-2xl border border-white/15 bg-[#0a2550]/90 backdrop-blur-sm shadow-sm">
+      <div className="overflow-hidden rounded-2xl border border-line bg-surface backdrop-blur-sm shadow-sm">
         {filtered.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-20 text-blue-200/40">
+          <div className="flex flex-col items-center justify-center py-20 text-muted">
             <FolderKanban size={36} className="mb-3 opacity-30" />
             <p className="text-sm">Aucun projet trouvé</p>
           </div>
@@ -291,20 +292,20 @@ export default function ProjectsClient({ initialProjects, token, apiBase }: Prop
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-white/10 bg-[#061a3c]/80">
+                <tr className="border-b border-line bg-surface-2">
                   {["", "Projet", "Statut", "Propriétaire", "Environnements", "Membres", "Actions"].map((h) => (
-                    <th key={h} className="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-blue-200/50">{h}</th>
+                    <th key={h} className="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-muted">{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/8">
                 {filtered.map((project) => (
                   <>
-                    <tr key={project.id} className="hover:bg-[#0a2550]/90/5 transition-colors group">
+                    <tr key={project.id} className="hover:bg-surface/5 transition-colors group">
                       <td className="px-5 py-4">
                         <button
                           onClick={() => loadEnvironments(project.id)}
-                          className="text-blue-200/60 hover:text-white transition-colors"
+                          className="text-muted hover:text-fg transition-colors"
                         >
                           {expandedProject === project.id ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
                         </button>
@@ -315,8 +316,8 @@ export default function ProjectsClient({ initialProjects, token, apiBase }: Prop
                             <FolderKanban size={16} className="text-orange-200" />
                           </span>
                           <div>
-                            <p className="font-medium text-white">{project.name}</p>
-                            {project.description && <p className="text-xs text-blue-200/60">{project.description}</p>}
+                            <p className="font-medium text-fg">{project.name}</p>
+                            {project.description && <p className="text-xs text-muted">{project.description}</p>}
                           </div>
                         </div>
                       </td>
@@ -324,30 +325,30 @@ export default function ProjectsClient({ initialProjects, token, apiBase }: Prop
                       <td className="px-5 py-4">
                         {project.owner ? (
                           <div>
-                            <p className="text-xs text-white">{project.owner.first_name} {project.owner.last_name}</p>
-                            <p className="text-xs text-blue-200/40">{project.owner.email}</p>
+                            <p className="text-xs text-fg">{project.owner.first_name} {project.owner.last_name}</p>
+                            <p className="text-xs text-muted">{project.owner.email}</p>
                           </div>
                         ) : (
-                          <span className="text-xs text-blue-200/40">—</span>
+                          <span className="text-xs text-muted">—</span>
                         )}
                       </td>
                       <td className="px-5 py-4">
-                        <span className="text-sm text-white">{project._count?.environments ?? 0}</span>
+                        <span className="text-sm text-fg">{project._count?.environments ?? 0}</span>
                       </td>
                       <td className="px-5 py-4">
-                        <span className="text-sm text-white">{project._count?.members ?? 0}</span>
+                        <span className="text-sm text-fg">{project._count?.members ?? 0}</span>
                       </td>
                       <td className="px-5 py-4">
                         <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                           <button
                             title="Modifier"
                             onClick={() => { setForm({ name: project.name, description: project.description ?? "", status: project.status }); setShowEdit(project); setError(null); }}
-                            className="rounded-lg p-1.5 text-blue-200/60 hover:bg-blue-500/20 hover:text-blue-300 transition-colors"
+                            className="rounded-lg p-1.5 text-muted hover:bg-blue-500/20 hover:text-blue-300 transition-colors"
                           ><Pencil size={14} /></button>
                           <button
                             title="Supprimer"
                             onClick={() => { setShowDelete(project); setError(null); }}
-                            className="rounded-lg p-1.5 text-blue-200/60 hover:bg-red-500/20 hover:text-red-400 transition-colors"
+                            className="rounded-lg p-1.5 text-muted hover:bg-red-500/20 hover:text-red-400 transition-colors"
                           ><Trash2 size={14} /></button>
                         </div>
                       </td>
@@ -356,32 +357,32 @@ export default function ProjectsClient({ initialProjects, token, apiBase }: Prop
                     {/* Expanded row for environments */}
                     {expandedProject === project.id && (
                       <tr>
-                        <td colSpan={7} className="bg-[#061a3c]/60 px-5 py-4">
+                        <td colSpan={7} className="bg-surface-2 px-5 py-4">
                           <div className="ml-10 space-y-3">
                             <div className="flex items-center justify-between">
-                              <h4 className="text-xs font-semibold uppercase tracking-wider text-blue-200/60">Environnements</h4>
+                              <h4 className="text-xs font-semibold uppercase tracking-wider text-muted">Environnements</h4>
                               <button
                                 onClick={() => { setEnvForm({ name: "", type: "DEVELOPMENT" }); setShowCreateEnv(project); setError(null); }}
-                                className="flex items-center gap-1.5 rounded-lg bg-blue-500/20 border border-blue-400/30 px-3 py-1.5 text-xs font-medium text-blue-200 hover:bg-blue-500/30 transition-colors"
+                                className="flex items-center gap-1.5 rounded-lg bg-blue-500/20 border border-blue-400/30 px-3 py-1.5 text-xs font-medium text-muted hover:bg-blue-500/30 transition-colors"
                               >
                                 <Plus size={12} /> Ajouter
                               </button>
                             </div>
                             {!environments[project.id] ? (
-                              <div className="flex items-center gap-2 text-blue-200/40 text-sm">
-                                <Loader2 size={14} className="animate-spin" /> Chargement…
+                              <div className="flex items-center gap-2 text-muted text-sm">
+                                <LoaderCircle size={14} className="animate-spin" /> Chargement…
                               </div>
                             ) : environments[project.id].length === 0 ? (
-                              <p className="text-sm text-blue-200/40">Aucun environnement configuré</p>
+                              <p className="text-sm text-muted">Aucun environnement configuré</p>
                             ) : (
                               <div className="grid gap-2">
                                 {environments[project.id].map((env) => (
-                                  <div key={env.id} className="flex items-center justify-between rounded-xl border border-white/15 bg-[#0a2550]/80 px-4 py-3">
+                                  <div key={env.id} className="flex items-center justify-between rounded-xl border border-line bg-surface/80 px-4 py-3">
                                     <div className="flex items-center gap-3">
                                       <Server size={14} className="text-blue-300" />
                                       <div>
-                                        <p className="text-sm font-medium text-white">{env.name}</p>
-                                        <p className="text-xs text-blue-200/60">{env._count?.servers ?? 0} serveur{(env._count?.servers ?? 0) > 1 ? "s" : ""}</p>
+                                        <p className="text-sm font-medium text-fg">{env.name}</p>
+                                        <p className="text-xs text-muted">{env._count?.servers ?? 0} serveur{(env._count?.servers ?? 0) > 1 ? "s" : ""}</p>
                                       </div>
                                     </div>
                                     <EnvTypeBadge type={env.type} />
@@ -399,7 +400,7 @@ export default function ProjectsClient({ initialProjects, token, apiBase }: Prop
             </table>
           </div>
         )}
-        <div className="border-t border-white/8 bg-[#061a3c]/60 px-5 py-3 text-xs text-blue-200/40">
+        <div className="border-t border-line bg-surface-2 px-5 py-3 text-xs text-muted">
           {filtered.length} résultat{filtered.length > 1 ? "s" : ""}
         </div>
       </div>
@@ -427,17 +428,17 @@ export default function ProjectsClient({ initialProjects, token, apiBase }: Prop
               <label className={labelCls}>Statut</label>
               <div className="relative">
                 <select className={`${inputCls} pr-8 cursor-pointer`} value={form.status} onChange={e => setForm(f => ({ ...f, status: e.target.value as ProjectStatus }))}>
-                  <option value="ACTIVE" className="bg-[#061a3c]">Actif</option>
-                  <option value="ARCHIVED" className="bg-[#061a3c]">Archivé</option>
-                  <option value="SUSPENDED" className="bg-[#061a3c]">Suspendu</option>
+                  <option value="ACTIVE" className="bg-surface-2">Actif</option>
+                  <option value="ARCHIVED" className="bg-surface-2">Archivé</option>
+                  <option value="SUSPENDED" className="bg-surface-2">Suspendu</option>
                 </select>
-                <ChevronDown size={13} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-blue-200/50" />
+                <ChevronDown size={13} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted" />
               </div>
             </div>
             <div className="flex justify-end gap-3 pt-2">
-              <button onClick={() => setShowCreate(false)} className="rounded-xl border border-white/15 px-4 py-2 text-sm text-blue-200/70 hover:bg-[#0a2550]/90/8 transition-colors">Annuler</button>
+              <button onClick={() => setShowCreate(false)} className="rounded-xl border border-line px-4 py-2 text-sm text-muted hover:bg-surface/8 transition-colors">Annuler</button>
               <button onClick={handleCreate} disabled={loading || !form.name} className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-orange-500 to-orange-400 px-5 py-2 text-sm font-semibold text-white disabled:opacity-50 transition-all">
-                {loading && <Loader2 size={14} className="animate-spin" />} Créer
+                {loading && <LoaderCircle size={14} className="animate-spin" />} Créer
               </button>
             </div>
           </div>
@@ -466,17 +467,17 @@ export default function ProjectsClient({ initialProjects, token, apiBase }: Prop
               <label className={labelCls}>Statut</label>
               <div className="relative">
                 <select className={`${inputCls} pr-8 cursor-pointer`} value={form.status} onChange={e => setForm(f => ({ ...f, status: e.target.value as ProjectStatus }))}>
-                  <option value="ACTIVE" className="bg-[#061a3c]">Actif</option>
-                  <option value="ARCHIVED" className="bg-[#061a3c]">Archivé</option>
-                  <option value="SUSPENDED" className="bg-[#061a3c]">Suspendu</option>
+                  <option value="ACTIVE" className="bg-surface-2">Actif</option>
+                  <option value="ARCHIVED" className="bg-surface-2">Archivé</option>
+                  <option value="SUSPENDED" className="bg-surface-2">Suspendu</option>
                 </select>
-                <ChevronDown size={13} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-blue-200/50" />
+                <ChevronDown size={13} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted" />
               </div>
             </div>
             <div className="flex justify-end gap-3 pt-2">
-              <button onClick={() => setShowEdit(null)} className="rounded-xl border border-white/15 px-4 py-2 text-sm text-blue-200/70 hover:bg-[#0a2550]/90/8 transition-colors">Annuler</button>
+              <button onClick={() => setShowEdit(null)} className="rounded-xl border border-line px-4 py-2 text-sm text-muted hover:bg-surface/8 transition-colors">Annuler</button>
               <button onClick={handleEdit} disabled={loading || !form.name} className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-blue-500 px-5 py-2 text-sm font-semibold text-white disabled:opacity-50 transition-all">
-                {loading && <Loader2 size={14} className="animate-spin" />} Enregistrer
+                {loading && <LoaderCircle size={14} className="animate-spin" />} Enregistrer
               </button>
             </div>
           </div>
@@ -489,17 +490,17 @@ export default function ProjectsClient({ initialProjects, token, apiBase }: Prop
           <div className="space-y-5">
             {error && <p className="rounded-xl bg-red-500/15 border border-red-400/30 px-4 py-2.5 text-sm text-red-300">{error}</p>}
             <div className="flex items-start gap-3 rounded-xl border border-red-400/30 bg-red-500/15 p-4">
-              <AlertTriangle size={18} className="shrink-0 text-red-400 mt-0.5" />
+              <TriangleAlert size={18} className="shrink-0 text-red-400 mt-0.5" />
               <p className="text-sm text-red-200">
                 Vous êtes sur le point de supprimer définitivement le projet{" "}
-                <strong className="text-white">{showDelete.name}</strong>.
+                <strong className="text-fg">{showDelete.name}</strong>.
                 Cette action supprimera également tous les environnements associés. Cette action est irréversible.
               </p>
             </div>
             <div className="flex justify-end gap-3">
-              <button onClick={() => setShowDelete(null)} className="rounded-xl border border-white/15 px-4 py-2 text-sm text-blue-200/70 hover:bg-[#0a2550]/90/8 transition-colors">Annuler</button>
+              <button onClick={() => setShowDelete(null)} className="rounded-xl border border-line px-4 py-2 text-sm text-muted hover:bg-surface/8 transition-colors">Annuler</button>
               <button onClick={handleDelete} disabled={loading} className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-red-600 to-red-500 px-5 py-2 text-sm font-semibold text-white disabled:opacity-50 transition-all">
-                {loading && <Loader2 size={14} className="animate-spin" />} Supprimer
+                {loading && <LoaderCircle size={14} className="animate-spin" />} Supprimer
               </button>
             </div>
           </div>
@@ -512,24 +513,24 @@ export default function ProjectsClient({ initialProjects, token, apiBase }: Prop
           <div className="space-y-4">
             {error && <p className="rounded-xl bg-red-500/15 border border-red-400/30 px-4 py-2.5 text-sm text-red-300">{error}</p>}
             <div>
-              <label className={labelCls}>Nom de l'environnement</label>
+              <label className={labelCls}>Nom de l&apos;environnement</label>
               <input className={inputCls} placeholder="Production" value={envForm.name} onChange={e => setEnvForm(f => ({ ...f, name: e.target.value }))} />
             </div>
             <div>
               <label className={labelCls}>Type</label>
               <div className="relative">
                 <select className={`${inputCls} pr-8 cursor-pointer`} value={envForm.type} onChange={e => setEnvForm(f => ({ ...f, type: e.target.value as EnvironmentType }))}>
-                  <option value="DEVELOPMENT" className="bg-[#061a3c]">Development</option>
-                  <option value="STAGING" className="bg-[#061a3c]">Staging</option>
-                  <option value="PRODUCTION" className="bg-[#061a3c]">Production</option>
+                  <option value="DEVELOPMENT" className="bg-surface-2">Development</option>
+                  <option value="STAGING" className="bg-surface-2">Staging</option>
+                  <option value="PRODUCTION" className="bg-surface-2">Production</option>
                 </select>
-                <ChevronDown size={13} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-blue-200/50" />
+                <ChevronDown size={13} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted" />
               </div>
             </div>
             <div className="flex justify-end gap-3 pt-2">
-              <button onClick={() => setShowCreateEnv(null)} className="rounded-xl border border-white/15 px-4 py-2 text-sm text-blue-200/70 hover:bg-[#0a2550]/90/8 transition-colors">Annuler</button>
+              <button onClick={() => setShowCreateEnv(null)} className="rounded-xl border border-line px-4 py-2 text-sm text-muted hover:bg-surface/8 transition-colors">Annuler</button>
               <button onClick={handleCreateEnvironment} disabled={loading || !envForm.name} className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-orange-500 to-orange-400 px-5 py-2 text-sm font-semibold text-white disabled:opacity-50 transition-all">
-                {loading && <Loader2 size={14} className="animate-spin" />} Créer
+                {loading && <LoaderCircle size={14} className="animate-spin" />} Créer
               </button>
             </div>
           </div>

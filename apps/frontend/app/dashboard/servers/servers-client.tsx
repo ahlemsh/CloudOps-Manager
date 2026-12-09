@@ -65,9 +65,9 @@ interface Props {
 }
 
 const STATUS_LABELS: Record<ServerStatus, { label: string; cls: string }> = {
-  PROVISIONING: { label: "Provisioning", cls: "bg-blue-500/20 text-blue-200 border-blue-400/30" },
+  PROVISIONING: { label: "Provisioning", cls: "bg-blue-500/20 text-muted border-blue-400/30" },
   RUNNING: { label: "Running", cls: "bg-emerald-500/20 text-emerald-200 border-emerald-400/30" },
-  STOPPED: { label: "Stopped", cls: "bg-slate-500/20 text-slate-300 border-slate-400/30" },
+  STOPPED: { label: "Stopped", cls: "bg-slate-500/20 text-muted border-slate-400/30" },
   MAINTENANCE: { label: "Maintenance", cls: "bg-amber-500/20 text-amber-200 border-amber-400/30" },
   TERMINATED: { label: "Terminated", cls: "bg-red-500/20 text-red-200 border-red-400/30" },
 };
@@ -88,10 +88,10 @@ function Modal({ title, onClose, children, wide = false }: { title: string; onCl
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
-      <div className={`relative w-full ${wide ? "max-w-2xl" : "max-w-md"} rounded-2xl border border-white/15 bg-gradient-to-b from-[#061a3c] to-[#082050] shadow-2xl`}>
-        <div className="flex items-center justify-between border-b border-white/10 px-6 py-4">
-          <h3 className="text-base font-semibold text-white">{title}</h3>
-          <button onClick={onClose} className="rounded-lg p-1.5 text-blue-200/60 hover:bg-white/10 hover:text-white transition-colors">
+      <div className={`relative w-full ${wide ? "max-w-2xl" : "max-w-md"} rounded-2xl border border-line bg-gradient-to-b from-[#061a3c] to-[#082050] shadow-2xl`}>
+        <div className="flex items-center justify-between border-b border-line px-6 py-4">
+          <h3 className="text-base font-semibold text-fg">{title}</h3>
+          <button onClick={onClose} className="rounded-lg p-1.5 text-muted hover:bg-hover hover:text-fg transition-colors">
             <X size={16} />
           </button>
         </div>
@@ -108,19 +108,19 @@ function MetricBar({ label, value, icon: Icon }: { label: string; value: number;
       <div className="flex items-center justify-between text-xs">
         <div className="flex items-center gap-2">
           <Icon size={14} className="text-blue-300" />
-          <span className="text-blue-200/70">{label}</span>
+          <span className="text-muted">{label}</span>
         </div>
-        <span className="font-semibold text-white">{value.toFixed(1)}%</span>
+        <span className="font-semibold text-fg">{value.toFixed(1)}%</span>
       </div>
-      <div className="h-2 overflow-hidden rounded-full bg-white/10">
+      <div className="h-2 overflow-hidden rounded-full bg-track">
         <div className={`h-full rounded-full ${colorClass} transition-all`} style={{ width: `${Math.min(value, 100)}%` }} />
       </div>
     </div>
   );
 }
 
-const inputCls = "w-full rounded-xl border border-white/15 bg-[#0a2550]/90 px-4 py-2.5 text-sm text-white placeholder:text-blue-200/40 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 transition-all";
-const labelCls = "block text-xs font-semibold uppercase tracking-wider text-blue-200/60 mb-1.5";
+const inputCls = "w-full rounded-xl border border-line bg-surface px-4 py-2.5 text-sm text-fg placeholder:text-muted outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 transition-all";
+const labelCls = "block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5";
 
 export default function ServersClient({ initialServers, token, apiBase }: Props) {
   const { data: session } = useSession();
@@ -160,27 +160,20 @@ export default function ServersClient({ initialServers, token, apiBase }: Props)
   const [loading, setLoading] = useState(false);
   const [detailLoading, setDetailLoading] = useState(false);
 
-  useEffect(() => {
-    loadEnvironments();
-  }, []);
-
   // Ouvrir le modal immédiatement si ?create=true (même si environments pas encore chargés)
   useEffect(() => {
     if (!hasOpenedModal.current && searchParams.get("create") === "true" && canWrite) {
-      console.log("Servers - Ouverture immédiate du modal");
-      setShowCreate(true);
       hasOpenedModal.current = true;
+      const raf = requestAnimationFrame(() => setShowCreate(true));
+      return () => cancelAnimationFrame(raf);
     }
   }, [searchParams, canWrite]);
 
   // Mettre à jour le formulaire quand les environments sont chargés
   useEffect(() => {
     if (environments.length > 0 && showCreate) {
-      console.log("Servers - Mise à jour du formulaire avec le premier environment");
-      setForm(prev => ({
-        ...prev,
-        environment_id: environments[0]?.id ?? "",
-      }));
+      const raf = requestAnimationFrame(() => setForm((prev) => ({ ...prev, environment_id: environments[0]?.id ?? "" })));
+      return () => cancelAnimationFrame(raf);
     }
   }, [environments, showCreate]);
 
@@ -231,6 +224,13 @@ export default function ServersClient({ initialServers, token, apiBase }: Props)
       console.error("Failed to load environments:", e);
     }
   }
+
+  // Initial load — called after the function declaration so the analyser can see it
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => loadEnvironments());
+    return () => cancelAnimationFrame(raf);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function handleCreate() {
     setLoading(true); setError(null);
@@ -327,11 +327,11 @@ export default function ServersClient({ initialServers, token, apiBase }: Props)
       )}
 
       {/* Header + actions */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/15 bg-[#0a2550]/90 px-6 py-5 backdrop-blur-sm">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-surface px-6 py-5 backdrop-blur-sm">
         <div>
           <p className="text-sm font-semibold uppercase tracking-widest text-orange-300">Infrastructure</p>
-          <h1 className="mt-0.5 text-2xl font-bold text-white">Gestion des serveurs</h1>
-          <p className="mt-1 text-sm text-blue-200/60">{servers.length} serveur{servers.length > 1 ? "s" : ""} enregistré{servers.length > 1 ? "s" : ""}</p>
+          <h1 className="mt-0.5 text-2xl font-bold text-fg">Gestion des serveurs</h1>
+          <p className="mt-1 text-sm text-muted">{servers.length} serveur{servers.length > 1 ? "s" : ""} enregistré{servers.length > 1 ? "s" : ""}</p>
         </div>
         {canWrite && (
           <button
@@ -359,61 +359,61 @@ export default function ServersClient({ initialServers, token, apiBase }: Props)
 
       {/* Filtres */}
       <div className="flex flex-wrap gap-3">
-        <div className="flex flex-1 min-w-48 items-center gap-2 rounded-xl border border-white/15 bg-[#0a2550]/90 px-3 py-2 focus-within:border-blue-400 transition-all">
-          <Search size={15} className="shrink-0 text-blue-200/40" />
+        <div className="flex flex-1 min-w-48 items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2 focus-within:border-blue-400 transition-all">
+          <Search size={15} className="shrink-0 text-muted" />
           <input
             type="text" value={search} onChange={(e) => setSearch(e.target.value)}
             placeholder="Rechercher par nom, IP…"
-            className="flex-1 bg-transparent text-sm text-white placeholder:text-blue-200/40 outline-none"
+            className="flex-1 bg-transparent text-sm text-fg placeholder:text-muted outline-none"
           />
-          {search && <button onClick={() => setSearch("")} className="text-blue-200/40 hover:text-white"><X size={13} /></button>}
+          {search && <button onClick={() => setSearch("")} className="text-muted hover:text-fg"><X size={13} /></button>}
         </div>
 
         <div className="relative">
           <select
             value={providerFilter}
             onChange={(e) => setProviderFilter(e.target.value)}
-            className="appearance-none rounded-xl border border-white/15 bg-[#0a2550]/90 pl-3 pr-8 py-2 text-sm text-white outline-none focus:border-blue-400 transition-all cursor-pointer"
+            className="appearance-none rounded-xl border border-line bg-surface pl-3 pr-8 py-2 text-sm text-fg outline-none focus:border-blue-400 transition-all cursor-pointer"
           >
-            <option value="ALL" className="bg-[#061a3c]">Tous les providers</option>
-            {PROVIDERS.map(p => <option key={p} value={p} className="bg-[#061a3c]">{p}</option>)}
+            <option value="ALL" className="bg-surface-2">Tous les providers</option>
+            {PROVIDERS.map(p => <option key={p} value={p} className="bg-surface-2">{p}</option>)}
           </select>
-          <ChevronDown size={13} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-blue-200/50" />
+          <ChevronDown size={13} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-muted" />
         </div>
 
         <div className="relative">
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as ServerStatus | "ALL")}
-            className="appearance-none rounded-xl border border-white/15 bg-[#0a2550]/90 pl-3 pr-8 py-2 text-sm text-white outline-none focus:border-blue-400 transition-all cursor-pointer"
+            className="appearance-none rounded-xl border border-line bg-surface pl-3 pr-8 py-2 text-sm text-fg outline-none focus:border-blue-400 transition-all cursor-pointer"
           >
-            <option value="ALL" className="bg-[#061a3c]">Tous les statuts</option>
-            <option value="RUNNING" className="bg-[#061a3c]">Running</option>
-            <option value="PROVISIONING" className="bg-[#061a3c]">Provisioning</option>
-            <option value="STOPPED" className="bg-[#061a3c]">Stopped</option>
-            <option value="MAINTENANCE" className="bg-[#061a3c]">Maintenance</option>
-            <option value="TERMINATED" className="bg-[#061a3c]">Terminated</option>
+            <option value="ALL" className="bg-surface-2">Tous les statuts</option>
+            <option value="RUNNING" className="bg-surface-2">Running</option>
+            <option value="PROVISIONING" className="bg-surface-2">Provisioning</option>
+            <option value="STOPPED" className="bg-surface-2">Stopped</option>
+            <option value="MAINTENANCE" className="bg-surface-2">Maintenance</option>
+            <option value="TERMINATED" className="bg-surface-2">Terminated</option>
           </select>
-          <ChevronDown size={13} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-blue-200/50" />
+          <ChevronDown size={13} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-muted" />
         </div>
 
         <div className="relative">
           <select
             value={envFilter}
             onChange={(e) => setEnvFilter(e.target.value)}
-            className="appearance-none rounded-xl border border-white/15 bg-[#0a2550]/90 pl-3 pr-8 py-2 text-sm text-white outline-none focus:border-blue-400 transition-all cursor-pointer"
+            className="appearance-none rounded-xl border border-line bg-surface pl-3 pr-8 py-2 text-sm text-fg outline-none focus:border-blue-400 transition-all cursor-pointer"
           >
-            <option value="ALL" className="bg-[#061a3c]">Tous les environnements</option>
-            {environments.map(env => <option key={env.id} value={env.id} className="bg-[#061a3c]">{env.name}</option>)}
+            <option value="ALL" className="bg-surface-2">Tous les environnements</option>
+            {environments.map(env => <option key={env.id} value={env.id} className="bg-surface-2">{env.name}</option>)}
           </select>
-          <ChevronDown size={13} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-blue-200/50" />
+          <ChevronDown size={13} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-muted" />
         </div>
       </div>
 
       {/* Tableau */}
-      <div className="overflow-hidden rounded-2xl border border-white/15 bg-[#0a2550]/90 backdrop-blur-sm shadow-sm">
+      <div className="overflow-hidden rounded-2xl border border-line bg-surface backdrop-blur-sm shadow-sm">
         {filtered.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-20 text-blue-200/40">
+          <div className="flex flex-col items-center justify-center py-20 text-muted">
             <ServerIcon size={36} className="mb-3 opacity-30" />
             <p className="text-sm">Aucun serveur trouvé</p>
           </div>
@@ -421,36 +421,36 @@ export default function ServersClient({ initialServers, token, apiBase }: Props)
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-white/10 bg-[#061a3c]/80">
+                <tr className="border-b border-line bg-surface-2">
                   {["Serveur", "Provider", "Région", "IP", "Ressources", "Statut", "Environnement", "Apps", "Actions"].map((h) => (
-                    <th key={h} className="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-blue-200/50">{h}</th>
+                    <th key={h} className="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-muted">{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/8">
                 {filtered.map((server) => (
-                  <tr key={server.id} className="hover:bg-white/5 transition-colors group">
+                  <tr key={server.id} className="hover:bg-hover transition-colors group">
                     <td className="px-5 py-4">
                       <div className="flex items-center gap-3">
                         <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-blue-500/40 to-blue-700/40 border border-blue-400/20">
-                          <ServerIcon size={16} className="text-blue-200" />
+                          <ServerIcon size={16} className="text-muted" />
                         </span>
                         <div>
-                          <p className="font-medium text-white">{server.name}</p>
+                          <p className="font-medium text-fg">{server.name}</p>
                         </div>
                       </div>
                     </td>
                     <td className="px-5 py-4">
-                      <span className="text-sm text-blue-200/80">{server.provider}</span>
+                      <span className="text-sm text-muted">{server.provider}</span>
                     </td>
                     <td className="px-5 py-4">
-                      <span className="text-sm text-blue-200/70">{server.region}</span>
+                      <span className="text-sm text-muted">{server.region}</span>
                     </td>
                     <td className="px-5 py-4">
-                      <span className="font-mono text-xs text-blue-200/80">{server.ip_address}</span>
+                      <span className="font-mono text-xs text-muted">{server.ip_address}</span>
                     </td>
                     <td className="px-5 py-4">
-                      <div className="text-xs text-blue-200/70">
+                      <div className="text-xs text-muted">
                         <div>{server.cpu_cores} vCPU</div>
                         <div>{server.ram_gb} GB RAM</div>
                         <div>{server.storage_gb} GB</div>
@@ -458,17 +458,17 @@ export default function ServersClient({ initialServers, token, apiBase }: Props)
                     </td>
                     <td className="px-5 py-4"><StatusBadge status={server.status} /></td>
                     <td className="px-5 py-4">
-                      <span className="text-sm text-blue-200/80">{server.environment?.name ?? "—"}</span>
+                      <span className="text-sm text-muted">{server.environment?.name ?? "—"}</span>
                     </td>
                     <td className="px-5 py-4">
-                      <span className="text-sm text-white">{server._count?.applications ?? 0}</span>
+                      <span className="text-sm text-fg">{server._count?.applications ?? 0}</span>
                     </td>
                     <td className="px-5 py-4">
                       <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                         <button
                           title="Voir les détails"
                           onClick={() => loadServerDetail(server)}
-                          className="rounded-lg p-1.5 text-blue-200/60 hover:bg-blue-500/20 hover:text-blue-300 transition-colors"
+                          className="rounded-lg p-1.5 text-muted hover:bg-blue-500/20 hover:text-blue-300 transition-colors"
                         ><Eye size={14} /></button>
                         {canWrite && (
                           <button
@@ -488,14 +488,14 @@ export default function ServersClient({ initialServers, token, apiBase }: Props)
                               setShowEdit(server); 
                               setError(null); 
                             }}
-                            className="rounded-lg p-1.5 text-blue-200/60 hover:bg-blue-500/20 hover:text-blue-300 transition-colors"
+                            className="rounded-lg p-1.5 text-muted hover:bg-blue-500/20 hover:text-blue-300 transition-colors"
                           ><Pencil size={14} /></button>
                         )}
                         {canDelete && (
                           <button
                             title="Supprimer"
                             onClick={() => { setShowDelete(server); setError(null); }}
-                            className="rounded-lg p-1.5 text-blue-200/60 hover:bg-red-500/20 hover:text-red-400 transition-colors"
+                            className="rounded-lg p-1.5 text-muted hover:bg-red-500/20 hover:text-red-400 transition-colors"
                           ><Trash2 size={14} /></button>
                         )}
                       </div>
@@ -506,7 +506,7 @@ export default function ServersClient({ initialServers, token, apiBase }: Props)
             </table>
           </div>
         )}
-        <div className="border-t border-white/8 bg-[#061a3c]/60 px-5 py-3 text-xs text-blue-200/40">
+        <div className="border-t border-line bg-surface-2 px-5 py-3 text-xs text-muted">
           {filtered.length} résultat{filtered.length > 1 ? "s" : ""} · {servers.filter(s => s.status === "RUNNING").length} running
         </div>
       </div>
@@ -525,9 +525,9 @@ export default function ServersClient({ initialServers, token, apiBase }: Props)
                 <label className={labelCls}>Provider</label>
                 <div className="relative">
                   <select className={`${inputCls} pr-8 cursor-pointer`} value={form.provider} onChange={e => setForm(f => ({ ...f, provider: e.target.value }))}>
-                    {PROVIDERS.map(p => <option key={p} value={p} className="bg-[#061a3c]">{p}</option>)}
+                    {PROVIDERS.map(p => <option key={p} value={p} className="bg-surface-2">{p}</option>)}
                   </select>
-                  <ChevronDown size={13} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-blue-200/50" />
+                  <ChevronDown size={13} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted" />
                 </div>
               </div>
               <div>
@@ -558,13 +558,13 @@ export default function ServersClient({ initialServers, token, apiBase }: Props)
                 <label className={labelCls}>Statut</label>
                 <div className="relative">
                   <select className={`${inputCls} pr-8 cursor-pointer`} value={form.status} onChange={e => setForm(f => ({ ...f, status: e.target.value as ServerStatus }))}>
-                    <option value="PROVISIONING" className="bg-[#061a3c]">Provisioning</option>
-                    <option value="RUNNING" className="bg-[#061a3c]">Running</option>
-                    <option value="STOPPED" className="bg-[#061a3c]">Stopped</option>
-                    <option value="MAINTENANCE" className="bg-[#061a3c]">Maintenance</option>
-                    <option value="TERMINATED" className="bg-[#061a3c]">Terminated</option>
+                    <option value="PROVISIONING" className="bg-surface-2">Provisioning</option>
+                    <option value="RUNNING" className="bg-surface-2">Running</option>
+                    <option value="STOPPED" className="bg-surface-2">Stopped</option>
+                    <option value="MAINTENANCE" className="bg-surface-2">Maintenance</option>
+                    <option value="TERMINATED" className="bg-surface-2">Terminated</option>
                   </select>
-                  <ChevronDown size={13} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-blue-200/50" />
+                  <ChevronDown size={13} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted" />
                 </div>
               </div>
               <div>
@@ -572,17 +572,17 @@ export default function ServersClient({ initialServers, token, apiBase }: Props)
                 <div className="relative">
                   <select className={`${inputCls} pr-8 cursor-pointer`} value={form.environment_id} onChange={e => setForm(f => ({ ...f, environment_id: e.target.value }))}>
                     {environments.length === 0 ? (
-                      <option value="" className="bg-[#061a3c]">Aucun environnement</option>
+                      <option value="" className="bg-surface-2">Aucun environnement</option>
                     ) : (
-                      environments.map(env => <option key={env.id} value={env.id} className="bg-[#061a3c]">{env.name}</option>)
+                      environments.map(env => <option key={env.id} value={env.id} className="bg-surface-2">{env.name}</option>)
                     )}
                   </select>
-                  <ChevronDown size={13} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-blue-200/50" />
+                  <ChevronDown size={13} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted" />
                 </div>
               </div>
             </div>
             <div className="flex justify-end gap-3 pt-2">
-              <button onClick={() => setShowCreate(false)} className="rounded-xl border border-white/15 px-4 py-2 text-sm text-blue-200/70 hover:bg-white/8 transition-colors">Annuler</button>
+              <button onClick={() => setShowCreate(false)} className="rounded-xl border border-line px-4 py-2 text-sm text-muted hover:bg-hover transition-colors">Annuler</button>
               <button 
                 onClick={handleCreate} 
                 disabled={loading || !form.name || !form.region || !form.ip_address || !form.environment_id} 
@@ -627,27 +627,27 @@ export default function ServersClient({ initialServers, token, apiBase }: Props)
                 <label className={labelCls}>Statut</label>
                 <div className="relative">
                   <select className={`${inputCls} pr-8 cursor-pointer`} value={form.status} onChange={e => setForm(f => ({ ...f, status: e.target.value as ServerStatus }))}>
-                    <option value="PROVISIONING" className="bg-[#061a3c]">Provisioning</option>
-                    <option value="RUNNING" className="bg-[#061a3c]">Running</option>
-                    <option value="STOPPED" className="bg-[#061a3c]">Stopped</option>
-                    <option value="MAINTENANCE" className="bg-[#061a3c]">Maintenance</option>
-                    <option value="TERMINATED" className="bg-[#061a3c]">Terminated</option>
+                    <option value="PROVISIONING" className="bg-surface-2">Provisioning</option>
+                    <option value="RUNNING" className="bg-surface-2">Running</option>
+                    <option value="STOPPED" className="bg-surface-2">Stopped</option>
+                    <option value="MAINTENANCE" className="bg-surface-2">Maintenance</option>
+                    <option value="TERMINATED" className="bg-surface-2">Terminated</option>
                   </select>
-                  <ChevronDown size={13} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-blue-200/50" />
+                  <ChevronDown size={13} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted" />
                 </div>
               </div>
               <div>
                 <label className={labelCls}>Environnement</label>
                 <div className="relative">
                   <select className={`${inputCls} pr-8 cursor-pointer`} value={form.environment_id} onChange={e => setForm(f => ({ ...f, environment_id: e.target.value }))}>
-                    {environments.map(env => <option key={env.id} value={env.id} className="bg-[#061a3c]">{env.name}</option>)}
+                    {environments.map(env => <option key={env.id} value={env.id} className="bg-surface-2">{env.name}</option>)}
                   </select>
-                  <ChevronDown size={13} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-blue-200/50" />
+                  <ChevronDown size={13} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted" />
                 </div>
               </div>
             </div>
             <div className="flex justify-end gap-3 pt-2">
-              <button onClick={() => setShowEdit(null)} className="rounded-xl border border-white/15 px-4 py-2 text-sm text-blue-200/70 hover:bg-white/8 transition-colors">Annuler</button>
+              <button onClick={() => setShowEdit(null)} className="rounded-xl border border-line px-4 py-2 text-sm text-muted hover:bg-hover transition-colors">Annuler</button>
               <button 
                 onClick={handleEdit} 
                 disabled={loading || !form.name || !form.ip_address || !form.environment_id} 
@@ -669,14 +669,14 @@ export default function ServersClient({ initialServers, token, apiBase }: Props)
               <AlertTriangle size={18} className="shrink-0 text-red-400 mt-0.5" />
               <p className="text-sm text-red-200">
                 Vous êtes sur le point de supprimer définitivement le serveur{" "}
-                <strong className="text-white">{showDelete.name}</strong>.
+                <strong className="text-fg">{showDelete.name}</strong>.
                 {(showDelete._count?.applications ?? 0) > 0 && (
                   <> Ce serveur héberge {showDelete._count?.applications} application{(showDelete._count?.applications ?? 0) > 1 ? "s" : ""}.</>
                 )} Cette action est irréversible.
               </p>
             </div>
             <div className="flex justify-end gap-3">
-              <button onClick={() => setShowDelete(null)} className="rounded-xl border border-white/15 px-4 py-2 text-sm text-blue-200/70 hover:bg-white/8 transition-colors">Annuler</button>
+              <button onClick={() => setShowDelete(null)} className="rounded-xl border border-line px-4 py-2 text-sm text-muted hover:bg-hover transition-colors">Annuler</button>
               <button onClick={handleDelete} disabled={loading} className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-red-600 to-red-500 px-5 py-2 text-sm font-semibold text-white disabled:opacity-50 transition-all">
                 {loading && <Loader2 size={14} className="animate-spin" />} Supprimer
               </button>
@@ -690,49 +690,49 @@ export default function ServersClient({ initialServers, token, apiBase }: Props)
         <Modal title={`Détails · ${showDetail.name}`} onClose={() => setShowDetail(null)} wide>
           <div className="space-y-5">
             {detailLoading ? (
-              <div className="flex items-center justify-center py-12 text-blue-200/40">
+              <div className="flex items-center justify-center py-12 text-muted">
                 <Loader2 size={24} className="animate-spin" />
               </div>
             ) : (
               <>
                 {/* Info générale */}
-                <div className="grid grid-cols-2 gap-4 rounded-xl border border-white/10 bg-[#0a2550]/50 p-4">
+                <div className="grid grid-cols-2 gap-4 rounded-xl border border-line bg-surface/50 p-4">
                   <div>
-                    <p className="text-xs text-blue-200/50 mb-1">Provider</p>
-                    <p className="text-sm font-medium text-white">{showDetail.provider}</p>
+                    <p className="text-xs text-muted mb-1">Provider</p>
+                    <p className="text-sm font-medium text-fg">{showDetail.provider}</p>
                   </div>
                   <div>
-                    <p className="text-xs text-blue-200/50 mb-1">Région</p>
-                    <p className="text-sm font-medium text-white">{showDetail.region}</p>
+                    <p className="text-xs text-muted mb-1">Région</p>
+                    <p className="text-sm font-medium text-fg">{showDetail.region}</p>
                   </div>
                   <div>
-                    <p className="text-xs text-blue-200/50 mb-1">Adresse IP</p>
-                    <p className="text-sm font-mono font-medium text-white">{showDetail.ip_address}</p>
+                    <p className="text-xs text-muted mb-1">Adresse IP</p>
+                    <p className="text-sm font-mono font-medium text-fg">{showDetail.ip_address}</p>
                   </div>
                   <div>
-                    <p className="text-xs text-blue-200/50 mb-1">Statut</p>
+                    <p className="text-xs text-muted mb-1">Statut</p>
                     <StatusBadge status={showDetail.status} />
                   </div>
                 </div>
 
                 {/* Ressources */}
                 <div>
-                  <h4 className="text-xs font-semibold uppercase tracking-wider text-blue-200/60 mb-3">Ressources allouées</h4>
+                  <h4 className="text-xs font-semibold uppercase tracking-wider text-muted mb-3">Ressources allouées</h4>
                   <div className="grid grid-cols-3 gap-3">
-                    <div className="rounded-xl border border-white/10 bg-[#0a2550]/50 p-3 text-center">
+                    <div className="rounded-xl border border-line bg-surface/50 p-3 text-center">
                       <Cpu size={16} className="mx-auto mb-1.5 text-blue-300" />
-                      <p className="text-lg font-bold text-white">{showDetail.cpu_cores}</p>
-                      <p className="text-xs text-blue-200/50">vCPU</p>
+                      <p className="text-lg font-bold text-fg">{showDetail.cpu_cores}</p>
+                      <p className="text-xs text-muted">vCPU</p>
                     </div>
-                    <div className="rounded-xl border border-white/10 bg-[#0a2550]/50 p-3 text-center">
+                    <div className="rounded-xl border border-line bg-surface/50 p-3 text-center">
                       <MemoryStick size={16} className="mx-auto mb-1.5 text-blue-300" />
-                      <p className="text-lg font-bold text-white">{showDetail.ram_gb}</p>
-                      <p className="text-xs text-blue-200/50">GB RAM</p>
+                      <p className="text-lg font-bold text-fg">{showDetail.ram_gb}</p>
+                      <p className="text-xs text-muted">GB RAM</p>
                     </div>
-                    <div className="rounded-xl border border-white/10 bg-[#0a2550]/50 p-3 text-center">
+                    <div className="rounded-xl border border-line bg-surface/50 p-3 text-center">
                       <HardDrive size={16} className="mx-auto mb-1.5 text-blue-300" />
-                      <p className="text-lg font-bold text-white">{showDetail.storage_gb}</p>
-                      <p className="text-xs text-blue-200/50">GB</p>
+                      <p className="text-lg font-bold text-fg">{showDetail.storage_gb}</p>
+                      <p className="text-xs text-muted">GB</p>
                     </div>
                   </div>
                 </div>
@@ -740,24 +740,24 @@ export default function ServersClient({ initialServers, token, apiBase }: Props)
                 {/* Métriques actuelles */}
                 {serverDetail?.latest_metric && (
                   <div>
-                    <h4 className="text-xs font-semibold uppercase tracking-wider text-blue-200/60 mb-3 flex items-center gap-2">
+                    <h4 className="text-xs font-semibold uppercase tracking-wider text-muted mb-3 flex items-center gap-2">
                       <Activity size={12} /> Métriques actuelles
                     </h4>
-                    <div className="space-y-3 rounded-xl border border-white/10 bg-[#0a2550]/50 p-4">
+                    <div className="space-y-3 rounded-xl border border-line bg-surface/50 p-4">
                       <MetricBar label="CPU" value={serverDetail.latest_metric.cpu_percent} icon={Cpu} />
                       <MetricBar label="RAM" value={serverDetail.latest_metric.ram_percent} icon={MemoryStick} />
                       <MetricBar label="Disque" value={serverDetail.latest_metric.disk_percent} icon={HardDrive} />
-                      <div className="flex items-center justify-between pt-2 border-t border-white/10 text-xs">
+                      <div className="flex items-center justify-between pt-2 border-t border-line text-xs">
                         <div className="flex items-center gap-2">
                           <Network size={14} className="text-blue-300" />
-                          <span className="text-blue-200/70">Réseau</span>
+                          <span className="text-muted">Réseau</span>
                         </div>
-                        <div className="flex gap-4 font-semibold text-white">
+                        <div className="flex gap-4 font-semibold text-fg">
                           <span>↓ {serverDetail.latest_metric.network_in_kbps.toFixed(1)} KB/s</span>
                           <span>↑ {serverDetail.latest_metric.network_out_kbps.toFixed(1)} KB/s</span>
                         </div>
                       </div>
-                      <p className="text-xs text-blue-200/40 text-right pt-1">
+                      <p className="text-xs text-muted text-right pt-1">
                         Dernière mise à jour: {new Date(serverDetail.latest_metric.recorded_at).toLocaleString("fr-FR")}
                       </p>
                     </div>
@@ -767,19 +767,19 @@ export default function ServersClient({ initialServers, token, apiBase }: Props)
                 {/* Disponibilité 24h */}
                 {serverStatus24h && (
                   <div>
-                    <h4 className="text-xs font-semibold uppercase tracking-wider text-blue-200/60 mb-3">Disponibilité (24h)</h4>
-                    <div className="rounded-xl border border-white/10 bg-[#0a2550]/50 p-4">
+                    <h4 className="text-xs font-semibold uppercase tracking-wider text-muted mb-3">Disponibilité (24h)</h4>
+                    <div className="rounded-xl border border-line bg-surface/50 p-4">
                       <div className="flex items-center justify-between mb-2">
-                        <span className="text-sm text-blue-200/70">Taux de disponibilité</span>
-                        <span className="text-2xl font-bold text-white">{serverStatus24h.availability_percent.toFixed(2)}%</span>
+                        <span className="text-sm text-muted">Taux de disponibilité</span>
+                        <span className="text-2xl font-bold text-fg">{serverStatus24h.availability_percent.toFixed(2)}%</span>
                       </div>
-                      <div className="h-3 overflow-hidden rounded-full bg-white/10">
+                      <div className="h-3 overflow-hidden rounded-full bg-track">
                         <div 
                           className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-emerald-400 transition-all" 
                           style={{ width: `${serverStatus24h.availability_percent}%` }} 
                         />
                       </div>
-                      <p className="text-xs text-blue-200/40 mt-2">
+                      <p className="text-xs text-muted mt-2">
                         {serverStatus24h.successful_checks} / {serverStatus24h.total_checks} checks réussis
                       </p>
                     </div>
