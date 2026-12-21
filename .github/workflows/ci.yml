@@ -213,12 +213,11 @@ jobs:
           build-args: |
             NEXT_PUBLIC_API_URL=${{ vars.NEXT_PUBLIC_API_URL }}
             NEXTAUTH_URL=${{ vars.NEXTAUTH_URL }}
-            NEXTAUTH_SECRET=${{ secrets.NEXTAUTH_SECRET }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
       - name: Run Trivy scan - Backend
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@0.36.0
         with:
           image-ref: cloudops-backend:scan
           format: 'table'
@@ -227,7 +226,7 @@ jobs:
           severity: 'CRITICAL,HIGH'
 
       - name: Run Trivy scan - Frontend
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@0.36.0
         with:
           image-ref: cloudops-frontend:scan
           format: 'table'
@@ -276,7 +275,6 @@ jobs:
           build-args: |
             NEXT_PUBLIC_API_URL=${{ vars.NEXT_PUBLIC_API_URL }}
             NEXTAUTH_URL=${{ vars.NEXTAUTH_URL }}
-            NEXTAUTH_SECRET=${{ secrets.NEXTAUTH_SECRET }}
           tags: |
             ${{ vars.DOCKERHUB_USERNAME }}/cloudops-frontend:${{ github.ref_name }}
             ${{ vars.DOCKERHUB_USERNAME }}/cloudops-frontend:${{ github.sha }}
