@@ -379,6 +379,8 @@ export default function ServersClient({ initialServers, token, apiBase }: Props)
                 storage_gb: 50,
                 status: "PROVISIONING",
                 environment_id: environments[0]?.id ?? "",
+                cloud_instance_id: "",
+                cloud_region: "",
               }); 
               setShowCreate(true); 
               setError(null); 
