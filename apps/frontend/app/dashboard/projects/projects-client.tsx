@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, Fragment } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   FolderKanban, Plus, Pencil, Trash2, ChevronDown, ChevronUp,
@@ -299,8 +299,8 @@ export default function ProjectsClient({ initialProjects, token, apiBase }: Prop
               </thead>
               <tbody className="divide-y divide-white/8">
                 {filtered.map((project) => (
-                  <>
-                    <tr key={project.id} className="hover:bg-[#0a2550]/90/5 transition-colors group">
+                  <Fragment key={project.id}>
+                    <tr className="hover:bg-[#0a2550]/90/5 transition-colors group">
                       <td className="px-5 py-4">
                         <button
                           onClick={() => loadEnvironments(project.id)}
@@ -393,7 +393,7 @@ export default function ProjectsClient({ initialProjects, token, apiBase }: Prop
                         </td>
                       </tr>
                     )}
-                  </>
+                  </Fragment>
                 ))}
               </tbody>
             </table>
