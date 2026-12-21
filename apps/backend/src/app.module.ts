@@ -16,6 +16,7 @@ import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { ApplicationsModule } from './modules/applications/applications.module';
 import { MetricsModule } from './modules/metrics/metrics.module';
 import { ProjectsModule } from './modules/projects/projects.module';
+import { HealthModule } from './health/health.module';
 
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import { ProjectsModule } from './modules/projects/projects.module';
     PrismaModule,
     AuthModule,
     UsersModule,
+    HealthModule,
     AlertsModule,
     DashboardModule,
     ApplicationsModule,
