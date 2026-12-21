@@ -2,14 +2,13 @@
 
 import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { Menu, Search, Bell, ChevronDown, LogOut, User, Settings, X } from "lucide-react";
+import { Menu, Bell, ChevronDown, LogOut, User } from "lucide-react";
 import { useSession, signOut } from "next-auth/react";
 import { sidebarStore } from "@/lib/sidebarStore";
 
 export default function Topbar() {
   const { data: session } = useSession();
   const router = useRouter();
-  const [query, setQuery] = useState("");
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -39,24 +38,10 @@ export default function Topbar() {
         <Menu size={20} />
       </button>
 
-      {/* Search */}
-      <div className="flex flex-1 max-w-md items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 transition-all focus-within:border-blue-400 focus-within:bg-white focus-within:ring-2 focus-within:ring-blue-100">
-        <Search size={15} className="shrink-0 text-slate-400" />
-        <input
-          type="text"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Rechercher un serveur, projet..."
-          className="flex-1 bg-transparent text-sm text-slate-700 placeholder:text-slate-400 outline-none"
-        />
-        {query && (
-          <button onClick={() => setQuery("")} className="shrink-0 text-slate-400 hover:text-slate-600">
-            <X size={14} />
-          </button>
-        )}
-      </div>
+      {/* Empty space (search removed) */}
+      <div className="flex-1"></div>
 
-      <div className="flex items-center gap-2 ml-auto">
+      <div className="flex items-center gap-2">
         {/* Notifications */}
         <button 
           onClick={() => router.push("/dashboard/alerts")}
@@ -97,7 +82,7 @@ export default function Topbar() {
                 <button 
                   onClick={() => {
                     router.push("/dashboard/settings");
-                    setShowUserMenu(false);
+                    setDropdownOpen(false);
                   }}
                   className="flex w-full items-center gap-3 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 transition-colors"
                 >
@@ -122,3 +107,4 @@ export default function Topbar() {
     </header>
   );
 }
+

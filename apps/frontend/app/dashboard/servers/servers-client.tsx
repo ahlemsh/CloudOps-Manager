@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { useSession } from "next-auth/react";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, useRouter } from "next/navigation";
 import {
   Server as ServerIcon, Plus, Pencil, Trash2, ChevronDown,
   Search, X, Loader2, AlertTriangle, CheckCircle2, Activity,
@@ -123,6 +123,7 @@ const inputCls = "w-full rounded-xl border border-white/15 bg-[#0a2550]/90 px-4 
 const labelCls = "block text-xs font-semibold uppercase tracking-wider text-blue-200/60 mb-1.5";
 
 export default function ServersClient({ initialServers, token, apiBase }: Props) {
+  const router = useRouter();
   const { data: session } = useSession();
   const searchParams = useSearchParams();
   const userRole = (session?.user as { role?: string })?.role ?? "VIEWER";
@@ -498,8 +499,8 @@ export default function ServersClient({ initialServers, token, apiBase }: Props)
                     <td className="px-5 py-4">
                       <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                         <button
-                          title="Voir les détails"
-                          onClick={() => loadServerDetail(server)}
+                          title="Voir les métriques"
+                          onClick={() => router.push(`/dashboard/metrics?server=${server.id}`)}
                           className="rounded-lg p-1.5 text-blue-200/60 hover:bg-blue-500/20 hover:text-blue-300 transition-colors"
                         ><Eye size={14} /></button>
                         {canWrite && (

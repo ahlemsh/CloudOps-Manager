@@ -177,7 +177,7 @@ export default async function DashboardPage() {
       <div className="flex flex-wrap items-start justify-between gap-4 rounded-xl border border-white/15 bg-[#0a2550]/90 p-6 shadow-sm backdrop-blur-sm">
         <div>
           <p className="text-sm font-semibold uppercase tracking-widest text-orange-300">
-            CloudOps Manager
+            Tableau de bord
           </p>
           <h1 className="mt-1 text-2xl font-bold text-white">
             Bonjour, <span className="text-blue-400">{firstName}</span>

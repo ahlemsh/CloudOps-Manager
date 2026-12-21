@@ -17,6 +17,7 @@ import { ApplicationsModule } from './modules/applications/applications.module';
 import { MetricsModule } from './modules/metrics/metrics.module';
 import { ProjectsModule } from './modules/projects/projects.module';
 import { HealthModule } from './health/health.module';
+import { SearchModule } from './modules/search/search.module';
 
 @Module({
   imports: [
@@ -32,6 +33,7 @@ import { HealthModule } from './health/health.module';
     MetricsModule,
     ServersModule,
     ProjectsModule,
+    SearchModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: JwtAuthGuard },
