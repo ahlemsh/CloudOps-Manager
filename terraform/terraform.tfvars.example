@@ -1,0 +1,73 @@
+# CloudOps Manager - Terraform Variables
+# Copier ce fichier vers terraform.tfvars et remplir les valeurs
+
+####################################
+# AWS Configuration
+####################################
+
+aws_region     = "us-east-1"
+aws_account_id = "VOTRE_ACCOUNT_ID_ICI"  # Obtenir via: aws sts get-caller-identity
+
+####################################
+# Project Configuration
+####################################
+
+project_name = "cloudops"
+environment  = "dev"  # ou "prod"
+
+common_tags = {
+  Project     = "CloudOps Manager"
+  Environment = "prod"
+  ManagedBy   = "Terraform"
+  Team        = "CloudOps"
+  Purpose     = "Academic Demo"
+}
+
+####################################
+# Network Configuration
+####################################
+
+vpc_cidr           = "10.0.0.0/16"
+availability_zones = ["us-east-1a", "us-east-1b"]
+
+####################################
+# ECS & ASG Configuration
+####################################
+
+ecs_instance_type    = "t3.micro"
+asg_min_size         = 2  # Production: 2, Dev: 1
+asg_max_size         = 4
+asg_desired_capacity = 2  # Production: 2, Dev: 1
+
+# Task resources (ajusté pour t3.micro)
+backend_task_cpu     = 512   # 0.5 vCPU
+backend_task_memory  = 400   # 400 MB
+frontend_task_cpu    = 512   # 0.5 vCPU
+frontend_task_memory = 400   # 400 MB
+
+####################################
+# RDS Configuration
+####################################
+
+rds_instance_class    = "db.t3.micro"
+rds_allocated_storage = 20
+rds_multi_az          = false  # Single-AZ pour budget
+
+db_name     = "cloudops_db"
+db_username = "cloudops_admin"
+db_password = "VOTRE_MOT_DE_PASSE_SECURISE_ICI"  # Minimum 8 caractères
+
+####################################
+# Application Secrets
+####################################
+
+jwt_secret         = "VOTRE_JWT_SECRET_ICI"
+jwt_refresh_secret = "VOTRE_JWT_REFRESH_SECRET_ICI"
+nextauth_secret    = "VOTRE_NEXTAUTH_SECRET_ICI"
+
+####################################
+# Application Ports
+####################################
+
+backend_port  = 3001
+frontend_port = 3000
