@@ -362,36 +362,6 @@ MIT License - see LICENSE file for details
 
 ---
 
-## 👥 Team
-
-**Projet académique** - 8 semaines
-- Architecture & Backend: Équipe CloudOps
-- Frontend & UI/UX: Équipe CloudOps
-- DevOps & Infrastructure: Équipe CloudOps
-
----
-
-## 🎓 Academic Project
-
-This project was developed as part of an academic program focusing on:
-- Full-stack TypeScript development
-- Modern DevOps practices
-- Cloud infrastructure management
-- Containerization and CI/CD
-
-**Évaluation**: /20 points
-- Analyse & Architecture: 2 pts
-- Backend NestJS: 4 pts
-- Frontend Next.js: 3 pts
-- Authentification: 2 pts
-- Fonctionnalités métier: 3 pts
-- Docker & Déploiement: 3 pts
-- Tests: 1 pt
-- Documentation: 2 pts
-- **Bonus CI/CD**: +2 pts
-
----
-
 ## 🚧 Future Enhancements
 
 Potential improvements for future versions:
