@@ -1,5 +1,5 @@
 ####################################
-# Network Outputs (Ahlem)
+# Network Outputs
 ####################################
 
 output "vpc_id" {
@@ -18,7 +18,7 @@ output "private_subnet_ids" {
 }
 
 ####################################
-# ALB Outputs (Salah)
+# ALB Outputs
 ####################################
 
 output "alb_dns_name" {
@@ -32,7 +32,7 @@ output "alb_zone_id" {
 }
 
 ####################################
-# RDS Outputs (Salah)
+# RDS Outputs
 ####################################
 
 output "rds_endpoint" {
@@ -47,7 +47,7 @@ output "rds_port" {
 }
 
 ####################################
-# ECR Outputs (Salah)
+# ECR Outputs
 ####################################
 
 output "ecr_backend_repository_url" {
@@ -61,7 +61,7 @@ output "ecr_frontend_repository_url" {
 }
 
 ####################################
-# ECS Outputs (Wissem)
+# ECS Outputs
 ####################################
 
 output "ecs_cluster_name" {
@@ -75,7 +75,7 @@ output "ecs_cluster_arn" {
 }
 
 ####################################
-# Monitoring Outputs (Farah)
+# Monitoring Outputs
 ####################################
 
 output "cloudwatch_log_group_backend" {

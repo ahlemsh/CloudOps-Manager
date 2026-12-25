@@ -3,11 +3,11 @@
 
 terraform {
   backend "s3" {
-    bucket         = "cloudops-terraform-state"
-    key            = "terraform.tfstate"
-    region         = "us-east-1"
-    encrypt        = true
-    
+    bucket  = "cloudops-terraform-state"
+    key     = "terraform.tfstate"
+    region  = "us-east-1"
+    encrypt = true
+
     # Pas de DynamoDB lock dans Learner Lab (permissions limitées)
     # dynamodb_table = "terraform-state-lock"
   }

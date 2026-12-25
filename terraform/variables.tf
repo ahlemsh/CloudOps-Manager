@@ -29,13 +29,13 @@ variable "common_tags" {
   description = "Common tags for all resources"
   type        = map(string)
   default = {
-    Project    = "CloudOps Manager"
-    ManagedBy  = "Terraform"
+    Project   = "CloudOps Manager"
+    ManagedBy = "Terraform"
   }
 }
 
 ####################################
-# Network Variables (Ahlem)
+# Network Variables
 ####################################
 
 variable "vpc_cidr" {
@@ -51,7 +51,7 @@ variable "availability_zones" {
 }
 
 ####################################
-# ECS & ASG Variables (Wissem)
+# ECS & ASG Variables
 ####################################
 
 variable "ecs_instance_type" {
@@ -103,7 +103,7 @@ variable "frontend_task_memory" {
 }
 
 ####################################
-# RDS Variables (Salah)
+# RDS Variables
 ####################################
 
 variable "rds_instance_class" {
