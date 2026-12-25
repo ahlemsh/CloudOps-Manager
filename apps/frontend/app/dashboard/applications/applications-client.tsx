@@ -103,11 +103,6 @@ export default function ApplicationsClient({ initialApplications, token, apiBase
   const [deployForm, setDeployForm] = useState({ name: "", version: "", server_id: "", environment_id: "" });
   const [editForm, setEditForm] = useState({ version: "", status: "RUNNING" as AppStatus });
 
-  useEffect(() => {
-    fetchServers();
-    fetchEnvironments();
-  }, []);
-
   // Ouvrir le modal immédiatement si ?create=true (même si servers/environments pas encore chargés)
   useEffect(() => {
     if (!hasOpenedModal.current && searchParams.get("create") === "true" && canModify) {
@@ -201,6 +196,16 @@ export default function ApplicationsClient({ initialApplications, token, apiBase
       setEnvironments([]);
     }
   }
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      void fetchServers();
+      void fetchEnvironments();
+    }, 0);
+    return () => window.clearTimeout(timer);
+    // Les fonctions utilisent les paramètres immuables de cette page au montage.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function handleDeploy() {
     setLoading(true);
@@ -498,7 +503,7 @@ export default function ApplicationsClient({ initialApplications, token, apiBase
               <p className="rounded-xl bg-red-50 border border-red-200 px-4 py-2.5 text-sm text-red-600">{error}</p>
             )}
             <div>
-              <label className={labelCls}>Nom de l'application</label>
+              <label className={labelCls}>Nom de l&apos;application</label>
               <input
                 className={inputCls}
                 placeholder="mon-api"
@@ -632,7 +637,7 @@ export default function ApplicationsClient({ initialApplications, token, apiBase
             <div className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4">
               <AlertTriangle size={18} className="shrink-0 text-red-500 mt-0.5" />
               <p className="text-sm text-red-700">
-                Vous êtes sur le point de supprimer définitivement l'application{" "}
+                Vous êtes sur le point de supprimer définitivement l&apos;application{" "}
                 <strong className="text-red-900">{showDelete.name}</strong> (v{showDelete.version}). Cette action est irréversible.
               </p>
             </div>

@@ -9,7 +9,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   if (!session?.backendToken) redirect("/login");
 
   return (
-    <div className="flex min-h-screen bg-slate-100">
+    <div className="dashboard-shell flex min-h-screen bg-slate-100">
       <Sidebar />
       <div className="flex flex-1 flex-col min-w-0">
         <Topbar />

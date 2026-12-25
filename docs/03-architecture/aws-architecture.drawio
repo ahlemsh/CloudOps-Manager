@@ -1,0 +1,278 @@
+<mxfile host="app.diagrams.net" agent="opencode" version="24.7.17" type="device">
+  <diagram id="cloudops-option-a" name="Option A - Learner Lab">
+    <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1650" pageHeight="1000" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="t1" value="CloudOps Manager — AWS Learner Lab architecture (Option A, recommended)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=22;fontStyle=1;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="40" y="16" width="1200" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t2" value="4 containers on 1 EC2 · private database · backups to S3 · observability in CloudWatch · zero inbound SSH" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=13;fontColor=#5F6368;" vertex="1" parent="1">
+          <mxGeometry x="40" y="50" width="1100" height="24" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cloud" value="AWS Cloud — Learner Lab · us-east-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#9AA0A6;dashed=1;dashPattern=8 4;verticalAlign=top;align=left;spacingLeft=14;spacingTop=8;fontSize=13;fontStyle=1;fontColor=#5F6368;" vertex="1" parent="1">
+          <mxGeometry x="300" y="90" width="1280" height="800" as="geometry" />
+        </mxCell>
+
+        <mxCell id="vpc" value="VPC 10.0.0.0/16" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#248814;dashed=1;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;fontSize=12;fontStyle=1;fontColor=#1E6B12;" vertex="1" parent="1">
+          <mxGeometry x="340" y="150" width="700" height="700" as="geometry" />
+        </mxCell>
+
+        <mxCell id="subnet" value="Public subnet 10.0.1.0/24 · us-east-1a" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF4E6;strokeColor=#248814;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;fontSize=12;fontColor=#1E6B12;" vertex="1" parent="1">
+          <mxGeometry x="380" y="220" width="620" height="560" as="geometry" />
+        </mxCell>
+
+        <mxCell id="sg" value="Security Group sg-cloudops-web&lt;br&gt;inbound 443/80 from 0.0.0.0/0 · no inbound 22" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#2E9E44;dashed=1;verticalAlign=top;align=left;spacingLeft=10;spacingTop=6;fontSize=11;fontColor=#2E7D32;" vertex="1" parent="1">
+          <mxGeometry x="410" y="290" width="560" height="450" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ec2" value="EC2 t3.medium&lt;br&gt;Docker host" style="sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#ED7100;strokeColor=#FFFFFF;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.ec2;" vertex="1" parent="1">
+          <mxGeometry x="450" y="330" width="78" height="78" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ebs" value="EBS gp3&lt;br&gt;30 GB enc." style="sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#7AA116;strokeColor=#FFFFFF;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.elastic_block_store;" vertex="1" parent="1">
+          <mxGeometry x="450" y="490" width="78" height="78" as="geometry" />
+        </mxCell>
+
+        <mxCell id="stack" value="&lt;b&gt;Docker network cloudops_net&lt;/b&gt;&lt;br&gt;nginx :443 → next :3000 / api :3001&lt;br&gt;postgres :5432 internal only&lt;br&gt;healthchecks · restart: always · metrics every 30 s" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontSize=11;fontColor=#5F6368;" vertex="1" parent="1">
+          <mxGeometry x="410" y="650" width="540" height="100" as="geometry" />
+        </mxCell>
+
+        <mxCell id="managed" value="AWS managed services (regional)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9AA0A6;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;fontSize=12;fontStyle=1;fontColor=#5F6368;" vertex="1" parent="1">
+          <mxGeometry x="1080" y="150" width="460" height="700" as="geometry" />
+        </mxCell>
+
+        <mxCell id="s3" value="" style="sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#7AA116;strokeColor=#FFFFFF;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;" vertex="1" parent="1">
+          <mxGeometry x="1160" y="190" width="70" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-s3" value="&lt;b&gt;S3 backups&lt;/b&gt;&lt;br&gt;versioning · SSE-S3 · lifecycle" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=11;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="1245" y="198" width="285" height="54" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ecr" value="" style="sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#ED7100;strokeColor=#FFFFFF;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.elastic_container_registry;" vertex="1" parent="1">
+          <mxGeometry x="1160" y="292" width="70" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-ecr" value="&lt;b&gt;ECR&lt;/b&gt;&lt;br&gt;images tagged by commit SHA" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=11;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="1245" y="300" width="285" height="54" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ssm" value="" style="sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#E7157B;strokeColor=#FFFFFF;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.systems_manager;" vertex="1" parent="1">
+          <mxGeometry x="1160" y="394" width="70" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-ssm" value="&lt;b&gt;SSM Parameter Store&lt;/b&gt;&lt;br&gt;secrets, SecureString" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=11;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="1245" y="402" width="285" height="54" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cw" value="" style="sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#E7157B;strokeColor=#FFFFFF;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cloudwatch;" vertex="1" parent="1">
+          <mxGeometry x="1160" y="496" width="70" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-cw" value="&lt;b&gt;CloudWatch&lt;/b&gt;&lt;br&gt;logs · metrics · alarms · dashboard" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=11;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="1245" y="504" width="285" height="54" as="geometry" />
+        </mxCell>
+
+        <mxCell id="sns" value="" style="sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#E7157B;strokeColor=#FFFFFF;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.sns;" vertex="1" parent="1">
+          <mxGeometry x="1160" y="598" width="70" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-sns" value="&lt;b&gt;SNS&lt;/b&gt;&lt;br&gt;alert email" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=11;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="1245" y="606" width="285" height="54" as="geometry" />
+        </mxCell>
+
+        <mxCell id="dlm" value="" style="sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#E7157B;strokeColor=#FFFFFF;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.backup;" vertex="1" parent="1">
+          <mxGeometry x="1160" y="700" width="70" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl-dlm" value="&lt;b&gt;DLM / AWS Backup&lt;/b&gt;&lt;br&gt;daily EBS snapshots, retain 7" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=11;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="1245" y="708" width="285" height="54" as="geometry" />
+        </mxCell>
+
+        <mxCell id="labnote" value="LabInstanceProfile · no inbound SSH, admin via SSM Session Manager&lt;br&gt;TLS: Let&#39;s Encrypt on Nginx, or CloudFront default certificate" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=8;fillColor=#FFF8E1;strokeColor=#F0B429;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1100" y="778" width="430" height="62" as="geometry" />
+        </mxCell>
+
+        <mxCell id="user" value="Users / browser" style="sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#232F3E;strokeColor=#FFFFFF;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.user;" vertex="1" parent="1">
+          <mxGeometry x="60" y="360" width="64" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="eip" value="Elastic IP" style="shape=hexagon;perimeter=hexagonPerimeter2;fixedSize=1;size=14;whiteSpace=wrap;html=1;fillColor=#8C4FFF;strokeColor=none;fontColor=#FFFFFF;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="190" y="372" width="100" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="gh" value="GitHub Actions&lt;br&gt;lint · test · build · push" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#24292F;strokeColor=none;fontColor=#FFFFFF;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="60" y="740" width="160" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="admin" value="Admin&lt;br&gt;SSM Session Manager" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#545B64;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="60" y="600" width="160" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e1" value="HTTPS" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#545B64;strokeWidth=1.5;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="user" target="eip">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" value="443" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#545B64;strokeWidth=1.5;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="eip" target="ec2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" value="mount" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#545B64;strokeWidth=1.5;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="ec2" target="ebs">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#545B64;strokeWidth=1.5;" edge="1" parent="1" source="ec2" target="s3">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="950" y="225" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e5" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;dashed=1;strokeColor=#545B64;strokeWidth=1.5;" edge="1" parent="1" source="ec2" target="ecr">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="965" y="327" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e6" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;dashed=1;strokeColor=#545B64;strokeWidth=1.5;" edge="1" parent="1" source="ec2" target="ssm">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="980" y="429" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e7" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#545B64;strokeWidth=1.5;" edge="1" parent="1" source="ec2" target="cw">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="995" y="531" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e8" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#545B64;strokeWidth=1.5;" edge="1" parent="1" source="cw" target="sns">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;dashed=1;strokeColor=#545B64;strokeWidth=1.5;" edge="1" parent="1" source="ec2" target="dlm">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1010" y="735" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e10" value="push image" style="edgeStyle=none;html=1;endArrow=block;endFill=1;dashed=1;strokeColor=#545B64;strokeWidth=1.5;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="gh" target="managed">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e11" value="SSM · no SSH" style="edgeStyle=none;html=1;endArrow=block;endFill=1;dashed=1;strokeColor=#545B64;strokeWidth=1.5;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="admin" target="ec2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+
+  <diagram id="cloudops-option-b" name="Option B - Cloud native">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1500" pageHeight="980" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="b1" value="CloudOps Manager — Option B: cloud-native evolution (roadmap, not the lab demo)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=22;fontStyle=1;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="40" y="16" width="1200" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="b2" value="ALB + ECS Fargate + RDS · higher resilience and elasticity, ≈ 3x the cost, higher lab failure risk" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=13;fontColor=#5F6368;" vertex="1" parent="1">
+          <mxGeometry x="40" y="50" width="1100" height="24" as="geometry" />
+        </mxCell>
+
+        <mxCell id="buser" value="Users" style="sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#232F3E;strokeColor=#FFFFFF;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.user;" vertex="1" parent="1">
+          <mxGeometry x="40" y="420" width="64" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="bcf" value="CloudFront&lt;br&gt;default TLS" style="sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#8C4FFF;strokeColor=#FFFFFF;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cloudfront;" vertex="1" parent="1">
+          <mxGeometry x="170" y="417" width="70" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="becr" value="ECR&lt;br&gt;images" style="sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#ED7100;strokeColor=#FFFFFF;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.elastic_container_registry;" vertex="1" parent="1">
+          <mxGeometry x="180" y="190" width="70" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="bvpc" value="VPC — 2 availability zones" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#248814;dashed=1;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;fontSize=12;fontStyle=1;fontColor=#1E6B12;" vertex="1" parent="1">
+          <mxGeometry x="310" y="140" width="760" height="700" as="geometry" />
+        </mxCell>
+
+        <mxCell id="bpub" value="Public subnets — us-east-1a / 1b" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF4E6;strokeColor=#248814;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;fontSize=12;fontColor=#1E6B12;" vertex="1" parent="1">
+          <mxGeometry x="350" y="210" width="680" height="190" as="geometry" />
+        </mxCell>
+        <mxCell id="balb" value="ALB :443&lt;br&gt;health checks" style="sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#8C4FFF;strokeColor=#FFFFFF;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.application_load_balancer;" vertex="1" parent="1">
+          <mxGeometry x="575" y="255" width="70" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="bpriv" value="Private subnets — tasks and database" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF4E6;strokeColor=#248814;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;fontSize=12;fontColor=#1E6B12;" vertex="1" parent="1">
+          <mxGeometry x="350" y="440" width="680" height="380" as="geometry" />
+        </mxCell>
+        <mxCell id="bfe" value="ECS Fargate&lt;br&gt;Next.js x2" style="sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#ED7100;strokeColor=#FFFFFF;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.elastic_container_service;" vertex="1" parent="1">
+          <mxGeometry x="430" y="500" width="70" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="bbe" value="ECS Fargate&lt;br&gt;NestJS x2" style="sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#ED7100;strokeColor=#FFFFFF;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.elastic_container_service;" vertex="1" parent="1">
+          <mxGeometry x="620" y="500" width="70" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="brds" value="RDS PostgreSQL&lt;br&gt;private · Multi-AZ" style="sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#C925D1;strokeColor=#FFFFFF;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.rds;" vertex="1" parent="1">
+          <mxGeometry x="830" y="500" width="70" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="bnat" value="No NAT Gateway: S3 gateway endpoint + ECR interface endpoint" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=11;fontColor=#5F6368;" vertex="1" parent="1">
+          <mxGeometry x="380" y="730" width="520" height="24" as="geometry" />
+        </mxCell>
+
+        <mxCell id="bs3" value="S3&lt;br&gt;assets · backups" style="sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#7AA116;strokeColor=#FFFFFF;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;" vertex="1" parent="1">
+          <mxGeometry x="1210" y="220" width="70" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="bcw" value="CloudWatch&lt;br&gt;logs · alarms" style="sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#E7157B;strokeColor=#FFFFFF;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cloudwatch;" vertex="1" parent="1">
+          <mxGeometry x="1210" y="600" width="70" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="brisk" value="Lab risks — no IAM role creation (reuse LabRole as execution role) · NAT Gateway bills 24/7 · ALB and RDS do NOT stop at End Lab · credits ≈ $50" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=10;fillColor=#FDECEA;strokeColor=#C0392B;fontSize=12;fontColor=#7B241C;" vertex="1" parent="1">
+          <mxGeometry x="40" y="880" width="1310" height="50" as="geometry" />
+        </mxCell>
+
+        <mxCell id="be1" value="HTTPS" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#545B64;strokeWidth=1.5;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="buser" target="bcf">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="be2" value="origin" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#545B64;strokeWidth=1.5;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="bcf" target="balb">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="be3" value=":3000" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#545B64;strokeWidth=1.5;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="balb" target="bfe">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="be4" value=":3001" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#545B64;strokeWidth=1.5;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="balb" target="bbe">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="be5" value="REST /api/v1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#545B64;strokeWidth=1.5;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="bfe" target="bbe">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="be6" value="5432" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#545B64;strokeWidth=1.5;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="bbe" target="brds">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="be7" value="pull" style="edgeStyle=none;html=1;endArrow=block;endFill=1;dashed=1;strokeColor=#545B64;strokeWidth=1.5;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="becr" target="bfe">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="be8" value="pull" style="edgeStyle=none;html=1;endArrow=block;endFill=1;dashed=1;strokeColor=#545B64;strokeWidth=1.5;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="becr" target="bbe">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="be9" value="backups" style="edgeStyle=none;html=1;endArrow=block;endFill=1;strokeColor=#545B64;strokeWidth=1.5;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="bbe" target="bs3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="be10" value="logs" style="edgeStyle=none;html=1;endArrow=block;endFill=1;strokeColor=#545B64;strokeWidth=1.5;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="bbe" target="bcw">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+
+  <diagram id="cloudops-waf" name="Well-Architected pillars">
+    <mxGraphModel dx="1500" dy="700" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1550" pageHeight="720" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="w1" value="Well-Architected Framework — CloudOps Manager, lab posture" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=22;fontStyle=1;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="1100" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="w2" value="What we implemented, what we accepted as a gap, and the remediation" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=13;fontColor=#5F6368;" vertex="1" parent="1">
+          <mxGeometry x="40" y="54" width="1000" height="24" as="geometry" />
+        </mxCell>
+
+        <mxCell id="p1" value="&lt;b&gt;1 · Operational Excellence&lt;/b&gt;&lt;br&gt;&lt;br&gt;• IaC: Terraform and user-data bootstrap&lt;br&gt;• Image tags = commit SHA, one-command rollback&lt;br&gt;• Structured JSON logs → CloudWatch, 7-day retention&lt;br&gt;• Dashboard, alarms, runbooks in the repo&lt;br&gt;• CI gates: lint, tests ≥ 70 %" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=14;fillColor=#E8F1FB;strokeColor=#1F6FB2;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="40" y="100" width="470" height="240" as="geometry" />
+        </mxCell>
+        <mxCell id="p2" value="&lt;b&gt;2 · Security&lt;/b&gt;&lt;br&gt;&lt;br&gt;• SG least privilege, zero inbound SSH (SSM only)&lt;br&gt;• IMDSv2, EBS and S3 encrypted, S3 public access blocked&lt;br&gt;• Secrets in SSM SecureString, never in git&lt;br&gt;• JWT 15 min + httpOnly refresh, bcrypt 12, RBAC&lt;br&gt;• Gap: shared LabRole → prod: 3 least-privilege roles" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=14;fillColor=#FDECEA;strokeColor=#C0392B;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="540" y="100" width="470" height="240" as="geometry" />
+        </mxCell>
+        <mxCell id="p3" value="&lt;b&gt;3 · Reliability&lt;/b&gt;&lt;br&gt;&lt;br&gt;• Healthchecks, restart: always, auto-recovery alarm&lt;br&gt;• Daily EBS snapshot + nightly pg_dump to S3&lt;br&gt;• RPO 24 h, RTO 30 min, SLO 99.5 %&lt;br&gt;• Restore tested, not just configured&lt;br&gt;• Gap: single AZ → prod: 2 AZ + ALB + RDS Multi-AZ" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=14;fillColor=#E9F7EF;strokeColor=#1E8449;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1040" y="100" width="470" height="240" as="geometry" />
+        </mxCell>
+        <mxCell id="p4" value="&lt;b&gt;4 · Performance Efficiency&lt;/b&gt;&lt;br&gt;&lt;br&gt;• t3.medium right-sized from CloudWatch data&lt;br&gt;• gp3 3000 IOPS, CloudFront for /_next/static&lt;br&gt;• DB indexes, pagination capped at 100&lt;br&gt;• Prisma connection pooling&lt;br&gt;• k6 load test at 20 VUs, p95 &amp;lt; 300 ms" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=14;fillColor=#F3E8FD;strokeColor=#6C3483;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="40" y="370" width="470" height="240" as="geometry" />
+        </mxCell>
+        <mxCell id="p5" value="&lt;b&gt;5 · Cost Optimization&lt;/b&gt;&lt;br&gt;&lt;br&gt;• No NAT, ALB or RDS in the lab: ≈ $40/mo vs $100&lt;br&gt;• Tags Project / Env / Owner for cost allocation&lt;br&gt;• Budgets guardrail, stop EC2 after demos&lt;br&gt;• RDS and ALB keep billing after End Lab&lt;br&gt;• S3 lifecycle, 7-day log retention" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=14;fillColor=#FEF5E7;strokeColor=#B9770E;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="540" y="370" width="470" height="240" as="geometry" />
+        </mxCell>
+        <mxCell id="p6" value="&lt;b&gt;6 · Sustainability&lt;/b&gt;&lt;br&gt;&lt;br&gt;• One right-sized host instead of six idle services&lt;br&gt;• Graviton t4g as the next step (−20 %)&lt;br&gt;• Instances stopped outside demo windows&lt;br&gt;• Short log retention&lt;br&gt;• Containers increase density per watt" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=14;fillColor=#E8F8F8;strokeColor=#117A65;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1040" y="370" width="470" height="240" as="geometry" />
+        </mxCell>
+
+        <mxCell id="score" value="Honest scorecard — OpEx 4/5 · Security 3/5 · Reliability 2/5 · Performance 3/5 · Cost 5/5 · Sustainability 4/5 — every gap has a documented remediation" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=13;fontStyle=1;fontColor=#5F6368;" vertex="1" parent="1">
+          <mxGeometry x="40" y="650" width="1450" height="30" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

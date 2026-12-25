@@ -5,7 +5,7 @@ import { useSession } from "next-auth/react";
 import { useSearchParams } from "next/navigation";
 import {
   Bell, Plus, Pencil, Trash2, ChevronDown, Search, X, Loader2,
-  AlertTriangle, CheckCircle2, Check, Clock, Info, AlertCircle,
+  AlertTriangle, CheckCircle2, Check, Clock, AlertCircle,
   TrendingUp, Activity, Power,
 } from "lucide-react";
 
@@ -41,6 +41,7 @@ export interface AlertRule {
   severity: AlertSeverity;
   is_active: boolean;
   created_at: string;
+  server_id?: string;
 }
 
 interface Props {
@@ -168,7 +169,8 @@ export default function AlertsClient({ initialAlerts, initialRules, token, apiBa
   // Ouvrir automatiquement le modal de création si ?create=true
   useEffect(() => {
     if (searchParams.get("create") === "true") {
-      setShowCreateRule(true);
+      const timer = window.setTimeout(() => setShowCreateRule(true), 0);
+      return () => window.clearTimeout(timer);
     }
   }, [searchParams]);
 
@@ -401,7 +403,7 @@ export default function AlertsClient({ initialAlerts, initialRules, token, apiBa
         >
           <div className="flex items-center justify-center gap-2">
             <Activity size={16} />
-            Règles d'alerte
+            Règles d&apos;alerte
           </div>
         </button>
       </div>
@@ -625,7 +627,7 @@ export default function AlertsClient({ initialAlerts, initialRules, token, apiBa
                                 onClick={() => { 
                                   setRuleForm({
                                     name: rule.name,
-                                    server_id: (rule as any).server_id ?? "",
+                                    server_id: rule.server_id ?? "",
                                     metric_type: rule.metric_type,
                                     operator: rule.operator,
                                     threshold: rule.threshold,
@@ -907,7 +909,7 @@ export default function AlertsClient({ initialAlerts, initialRules, token, apiBa
             <div className="flex items-start gap-3 rounded-xl border border-red-400/20 bg-red-500/10 p-4">
               <AlertTriangle size={18} className="shrink-0 text-red-400 mt-0.5" />
               <p className="text-sm text-red-200">
-                Vous êtes sur le point de supprimer définitivement la règle d'alerte{" "}
+                Vous êtes sur le point de supprimer définitivement la règle d&apos;alerte{" "}
                 <strong className="text-white">{showDeleteRule.name}</strong>.
                 Cette action est irréversible.
               </p>

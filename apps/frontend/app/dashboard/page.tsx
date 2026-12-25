@@ -183,7 +183,7 @@ export default async function DashboardPage() {
             Bonjour, <span className="text-blue-400">{firstName}</span>
           </h1>
           <p className="mt-1 text-sm text-blue-200/60">
-            Voici l'état de votre infrastructure en temps réel.
+            Voici l&apos;état de votre infrastructure en temps réel.
           </p>
         </div>
         <div className="flex items-center gap-2 rounded-xl border border-white/15 bg-[#061a3c] px-3.5 py-2 text-sm text-blue-200/60 shadow-sm">

@@ -167,8 +167,13 @@ export default function MetricsClient({ servers, globalMetrics, token, apiBase }
 
   useEffect(() => {
     if (selectedServer) {
-      fetchMetrics(selectedServer, timeRange);
+      const timer = window.setTimeout(() => {
+        void fetchMetrics(selectedServer, timeRange);
+      }, 0);
+      return () => window.clearTimeout(timer);
     }
+  // Les appels sont volontairement différés pour éviter une mise à jour synchrone dans l'effet.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedServer, timeRange]);
 
   useEffect(() => {
@@ -177,6 +182,7 @@ export default function MetricsClient({ servers, globalMetrics, token, apiBase }
       fetchLatest(selectedServer);
     }, 30000);
     return () => clearInterval(interval);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoRefresh, selectedServer]);
 
   const currentServer = servers.find((s) => s.id === selectedServer);
@@ -563,7 +569,7 @@ export default function MetricsClient({ servers, globalMetrics, token, apiBase }
             Aucune métrique disponible pour ce serveur
           </p>
           <p className="mt-1 text-sm text-blue-200/40">
-            Les données de monitoring n'ont pas encore été collectées
+            Les données de monitoring n&apos;ont pas encore été collectées
           </p>
         </div>
       )}

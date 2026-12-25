@@ -22,6 +22,8 @@ export interface Server {
   storage_gb: number;
   status: ServerStatus;
   environment_id: string;
+  cloud_instance_id?: string;
+  cloud_region?: string;
   created_at: string;
   updated_at: string;
   environment?: {
@@ -163,10 +165,6 @@ export default function ServersClient({ initialServers, token, apiBase }: Props)
   const [loading, setLoading] = useState(false);
   const [detailLoading, setDetailLoading] = useState(false);
 
-  useEffect(() => {
-    loadEnvironments();
-  }, []);
-
   // Ouvrir le modal immédiatement si ?create=true (même si environments pas encore chargés)
   useEffect(() => {
     if (!hasOpenedModal.current && searchParams.get("create") === "true" && canWrite) {
@@ -175,14 +173,6 @@ export default function ServersClient({ initialServers, token, apiBase }: Props)
       hasOpenedModal.current = true;
     }
   }, [searchParams, canWrite]);
-
-  // Mettre à jour le formulaire quand les environments sont chargés
-  useEffect(() => {
-    if (environments.length > 0 && showCreate && !form.environment_id) {
-      setForm(prev => ({ ...prev, environment_id: environments[0].id }));
-    }
-  }, [environments, showCreate]);
-
 
   const filtered = servers.filter((s) => {
     const q = search.toLowerCase();
@@ -259,6 +249,15 @@ export default function ServersClient({ initialServers, token, apiBase }: Props)
     }
   }
 
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      void loadEnvironments();
+    }, 0);
+    return () => window.clearTimeout(timer);
+    // Chargement initial uniquement : apiBase et token sont les props de session.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   async function handleCreate() {
     setLoading(true); setError(null);
     try {
@@ -330,6 +329,8 @@ export default function ServersClient({ initialServers, token, apiBase }: Props)
     finally { setLoading(false); }
   }
 
+  // Conservé pour la fenêtre de détail, activée lors de l'ouverture depuis la liste.
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   async function loadServerDetail(server: Server) {
     setShowDetail(server);
     setServerDetail(null);
@@ -519,8 +520,8 @@ export default function ServersClient({ initialServers, token, apiBase }: Props)
                                 storage_gb: server.storage_gb,
                                 status: server.status,
                                 environment_id: server.environment_id,
-                                cloud_instance_id: (server as any).cloud_instance_id ?? "",
-                                cloud_region: (server as any).cloud_region ?? "",
+                                cloud_instance_id: server.cloud_instance_id ?? "",
+                                cloud_region: server.cloud_region ?? "",
                               }); 
                               setShowEdit(server); 
                               setError(null); 
@@ -626,7 +627,7 @@ export default function ServersClient({ initialServers, token, apiBase }: Props)
             {form.provider === "AWS" && (
               <div className="rounded-xl border border-blue-400/20 bg-blue-500/10 p-4 space-y-3">
                 <p className="text-xs font-semibold uppercase tracking-wider text-blue-300/80">☁️ AWS CloudWatch (optionnel)</p>
-                <p className="text-xs text-blue-200/50">Ajoutez l'Instance ID EC2 pour collecter les vraies métriques CPU et réseau.</p>
+                <p className="text-xs text-blue-200/50">Ajoutez l&apos;Instance ID EC2 pour collecter les vraies métriques CPU et réseau.</p>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className={labelCls}>Instance ID</label>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import {
   UserPlus, Pencil, Trash2, Shield, CheckCircle2,
   XCircle, Search, X, ChevronDown, Loader2, AlertTriangle,
@@ -77,7 +77,6 @@ export default function UsersClient({ initialUsers, token, apiBase }: Props) {
   const [users, setUsers] = useState<User[]>(initialUsers);
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState<RoleName | "ALL">("ALL");
-  const [isPending, startTransition] = useTransition();
 
   const [showCreate, setShowCreate] = useState(false);
   const [showEdit, setShowEdit] = useState<User | null>(null);
@@ -427,7 +426,7 @@ export default function UsersClient({ initialUsers, token, apiBase }: Props) {
             <div className="flex items-start gap-3 rounded-xl border border-red-400/20 bg-red-500/10 p-4">
               <AlertTriangle size={18} className="shrink-0 text-red-400 mt-0.5" />
               <p className="text-sm text-red-200">
-                Vous êtes sur le point de supprimer définitivement l'utilisateur{" "}
+                Vous êtes sur le point de supprimer définitivement l&apos;utilisateur{" "}
                 <strong className="text-white">{showDelete.first_name} {showDelete.last_name}</strong>{" "}
                 ({showDelete.email}). Cette action est irréversible.
               </p>

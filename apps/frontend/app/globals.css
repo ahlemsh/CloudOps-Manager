@@ -3,6 +3,8 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  --font-geist-sans: Arial, Helvetica, sans-serif;
+  --font-geist-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   color-scheme: light;
 }
 
@@ -30,6 +32,82 @@ html,
 body {
   min-height: 100%;
   background-color: #ffffff;
+}
+
+/* Tableau de bord : thème bleu nuit, activé depuis l'en-tête. */
+.dashboard-shell,
+.dashboard-shell main {
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.theme-toggle {
+  color: #475569;
+}
+
+.theme-toggle:hover {
+  background: #f1f5f9;
+  color: #1e3a8a;
+}
+
+html[data-theme="night"] {
+  color-scheme: dark;
+  --background: #07152f;
+  --foreground: #e6efff;
+}
+
+html[data-theme="night"] body {
+  background: #07152f;
+}
+
+html[data-theme="night"] .dashboard-shell {
+  background: #07152f !important;
+  color: #dbeafe;
+}
+
+html[data-theme="night"] .dashboard-shell .bg-slate-100,
+html[data-theme="night"] .dashboard-shell .bg-white,
+html[data-theme="night"] .dashboard-shell .bg-white\/95,
+html[data-theme="night"] .dashboard-shell .bg-slate-50 {
+  background-color: #0c2147 !important;
+}
+
+html[data-theme="night"] .dashboard-shell .border-slate-100,
+html[data-theme="night"] .dashboard-shell .border-slate-200,
+html[data-theme="night"] .dashboard-shell .border-slate-200\/80,
+html[data-theme="night"] .dashboard-shell .border-slate-300 {
+  border-color: #24446f !important;
+}
+
+html[data-theme="night"] .dashboard-shell .text-slate-900,
+html[data-theme="night"] .dashboard-shell .text-slate-800,
+html[data-theme="night"] .dashboard-shell .text-slate-700 {
+  color: #e6efff !important;
+}
+
+html[data-theme="night"] .dashboard-shell .text-slate-600,
+html[data-theme="night"] .dashboard-shell .text-slate-500,
+html[data-theme="night"] .dashboard-shell .text-slate-400 {
+  color: #9db7dc !important;
+}
+
+html[data-theme="night"] .dashboard-shell .hover\:bg-slate-50:hover,
+html[data-theme="night"] .dashboard-shell .hover\:bg-slate-100:hover,
+html[data-theme="night"] .dashboard-shell .hover\:bg-white:hover {
+  background-color: #123564 !important;
+}
+
+html[data-theme="night"] .dashboard-shell .ring-white {
+  --tw-ring-color: #0c2147 !important;
+}
+
+html[data-theme="night"] .theme-toggle {
+  color: #8ec5ff;
+  background: #102f5b;
+}
+
+html[data-theme="night"] .theme-toggle:hover {
+  color: #ffffff;
+  background: #1a467e;
 }
 
 .auth-page {

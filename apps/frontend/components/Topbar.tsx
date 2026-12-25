@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Menu, Bell, ChevronDown, LogOut, User } from "lucide-react";
 import { useSession, signOut } from "next-auth/react";
 import { sidebarStore } from "@/lib/sidebarStore";
+import ThemeToggle from "@/components/ThemeToggle";
 
 export default function Topbar() {
   const { data: session } = useSession();
@@ -42,6 +43,7 @@ export default function Topbar() {
       <div className="flex-1"></div>
 
       <div className="flex items-center gap-2">
+        <ThemeToggle />
         {/* Notifications */}
         <button 
           onClick={() => router.push("/dashboard/alerts")}

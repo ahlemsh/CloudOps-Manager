@@ -119,7 +119,8 @@ export default function ProjectsClient({ initialProjects, token, apiBase }: Prop
   // Ouvrir automatiquement le modal de création si ?create=true
   useEffect(() => {
     if (searchParams.get("create") === "true") {
-      setShowCreate(true);
+      const timer = window.setTimeout(() => setShowCreate(true), 0);
+      return () => window.clearTimeout(timer);
     }
   }, [searchParams]);
 
@@ -512,7 +513,7 @@ export default function ProjectsClient({ initialProjects, token, apiBase }: Prop
           <div className="space-y-4">
             {error && <p className="rounded-xl bg-red-500/15 border border-red-400/30 px-4 py-2.5 text-sm text-red-300">{error}</p>}
             <div>
-              <label className={labelCls}>Nom de l'environnement</label>
+              <label className={labelCls}>Nom de l&apos;environnement</label>
               <input className={inputCls} placeholder="Production" value={envForm.name} onChange={e => setEnvForm(f => ({ ...f, name: e.target.value }))} />
             </div>
             <div>
