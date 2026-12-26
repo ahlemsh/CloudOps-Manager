@@ -41,3 +41,34 @@ module "security" {
   tags         = local.tags
 }
 
+####################################
+# Module 3: ECS Cluster
+####################################
+
+module "ecs_cluster" {
+  source = "./modules/ecs-cluster"
+
+  project_name              = var.project_name
+  environment               = var.environment
+  enable_container_insights = false
+  tags                      = local.tags
+}
+
+####################################
+# Module 4: Auto Scaling Group
+####################################
+
+module "asg" {
+  source = "./modules/asg"
+
+  project_name          = var.project_name
+  environment           = var.environment
+  cluster_name          = module.ecs_cluster.cluster_name
+  public_subnet_ids     = module.network.public_subnet_ids
+  ecs_security_group_id = module.security.ecs_security_group_id
+  instance_type         = var.ecs_instance_type
+  min_size              = var.asg_min_size
+  max_size              = var.asg_max_size
+  desired_capacity      = var.asg_desired_capacity
+  tags                  = local.tags
+}

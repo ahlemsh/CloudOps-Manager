@@ -12,56 +12,37 @@ output "public_subnet_ids" {
   value       = module.network.public_subnet_ids
 }
 
-output "private_subnet_ids" {
-  description = "Private subnet IDs"
-  value       = module.network.private_subnet_ids
+output "database_subnet_ids" {
+  description = "Database subnet IDs"
+  value       = module.network.database_subnet_ids
+}
+
+output "db_subnet_group_name" {
+  description = "Database subnet group name"
+  value       = module.network.db_subnet_group_name
 }
 
 ####################################
-# ALB Outputs
+# Security Group Outputs
 ####################################
 
-output "alb_dns_name" {
-  description = "ALB DNS name"
-  value       = module.alb.alb_dns_name
+output "alb_security_group_id" {
+  description = "ALB security group ID"
+  value       = module.security.alb_security_group_id
 }
 
-output "alb_zone_id" {
-  description = "ALB Zone ID"
-  value       = module.alb.alb_zone_id
+output "ecs_security_group_id" {
+  description = "ECS security group ID"
+  value       = module.security.ecs_security_group_id
 }
 
-####################################
-# RDS Outputs
-####################################
-
-output "rds_endpoint" {
-  description = "RDS endpoint"
-  value       = module.rds.db_endpoint
-  sensitive   = true
-}
-
-output "rds_port" {
-  description = "RDS port"
-  value       = module.rds.db_port
+output "rds_security_group_id" {
+  description = "RDS security group ID"
+  value       = module.security.rds_security_group_id
 }
 
 ####################################
-# ECR Outputs
-####################################
-
-output "ecr_backend_repository_url" {
-  description = "ECR backend repository URL"
-  value       = module.ecr.backend_repository_url
-}
-
-output "ecr_frontend_repository_url" {
-  description = "ECR frontend repository URL"
-  value       = module.ecr.frontend_repository_url
-}
-
-####################################
-# ECS Outputs
+# ECS Cluster Outputs
 ####################################
 
 output "ecs_cluster_name" {
@@ -75,34 +56,15 @@ output "ecs_cluster_arn" {
 }
 
 ####################################
-# Monitoring Outputs
+# Auto Scaling Group Outputs
 ####################################
 
-output "cloudwatch_log_group_backend" {
-  description = "CloudWatch log group for backend"
-  value       = module.monitoring.log_group_backend_name
+output "asg_name" {
+  description = "Auto Scaling Group name"
+  value       = module.asg.asg_name
 }
 
-output "cloudwatch_log_group_frontend" {
-  description = "CloudWatch log group for frontend"
-  value       = module.monitoring.log_group_frontend_name
-}
-
-output "sns_topic_arn" {
-  description = "SNS topic ARN for alerts"
-  value       = module.monitoring.sns_topic_arn
-}
-
-####################################
-# Application URLs
-####################################
-
-output "application_url" {
-  description = "Application URL (via ALB)"
-  value       = "http://${module.alb.alb_dns_name}"
-}
-
-output "backend_api_url" {
-  description = "Backend API URL"
-  value       = "http://${module.alb.alb_dns_name}/api"
+output "capacity_provider_name" {
+  description = "ECS Capacity Provider name"
+  value       = module.asg.capacity_provider_name
 }
