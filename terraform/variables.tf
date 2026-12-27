@@ -137,7 +137,13 @@ variable "db_username" {
 }
 
 variable "db_password" {
-  description = "Database master password"
+  description = <<-EOT
+    PostgreSQL master password. Provide via TF_VAR_db_password — never hardcode.
+    WARNING: Terraform stores this value in plain text in the shared S3 tfstate file
+    (cloudops-tfstate-975050239361). Restrict bucket access to the team only.
+    If Secrets Manager becomes available in the lab, migrate to
+    manage_master_user_password = true and remove this variable.
+  EOT
   type        = string
   sensitive   = true
 }
@@ -175,3 +181,22 @@ variable "nextauth_secret" {
   type        = string
   sensitive   = true
 }
+
+####################################
+# ECR Variables                     (Salah)
+####################################
+
+variable "image_tag" {
+  description = <<-EOT
+    Docker image tag to deploy. No default — must be provided explicitly.
+    The CI pipeline sets this to the commit SHA (TF_VAR_image_tag).
+    Example: TF_VAR_image_tag=abc1234
+  EOT
+  type        = string
+}
+
+####################################
+# RDS Variables (additional)        
+####################################
+# rds_instance_class, rds_allocated_storage, rds_multi_az,
+# db_name, db_username, db_password already declared above — not duplicated.
