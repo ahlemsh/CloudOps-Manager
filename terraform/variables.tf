@@ -183,7 +183,7 @@ variable "nextauth_secret" {
 }
 
 ####################################
-# ECR Variables                     (Salah)
+# ECR Variables             
 ####################################
 
 variable "image_tag" {

@@ -70,7 +70,7 @@ output "capacity_provider_name" {
 }
 
 ####################################
-# ECR Outputs                       (Salah)
+# ECR Outputs               
 ####################################
 
 output "backend_repository_url" {
@@ -84,7 +84,7 @@ output "frontend_repository_url" {
 }
 
 ####################################
-# ALB Outputs                       (Salah)
+# ALB Outputs               
 ####################################
 
 output "alb_dns_name" {
@@ -103,7 +103,7 @@ output "frontend_target_group_arn" {
 }
 
 ####################################
-# RDS Outputs                       (Salah)
+# RDS Outputs               
 ####################################
 
 output "db_endpoint" {

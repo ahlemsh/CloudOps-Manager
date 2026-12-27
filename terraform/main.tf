@@ -74,7 +74,7 @@ module "asg" {
 }
 
 ####################################
-# Module 5: ECR Repositories        (Salah)
+# Module 5: ECR Repositories
 ####################################
 
 module "ecr" {
@@ -86,7 +86,7 @@ module "ecr" {
 }
 
 ####################################
-# Module 6: Application Load Balancer  (Salah)
+# Module 6: Application Load Balancer
 ####################################
 
 module "alb" {
@@ -103,7 +103,7 @@ module "alb" {
 }
 
 ####################################
-# Module 7: RDS PostgreSQL           (Salah)
+# Module 7: RDS PostgreSQL   
 ####################################
 
 module "rds" {
