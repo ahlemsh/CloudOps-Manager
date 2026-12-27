@@ -68,3 +68,50 @@ output "capacity_provider_name" {
   description = "ECS Capacity Provider name"
   value       = module.asg.capacity_provider_name
 }
+
+####################################
+# ECR Outputs                       (Salah)
+####################################
+
+output "backend_repository_url" {
+  description = "Backend ECR repository URL (without tag)"
+  value       = module.ecr.backend_repository_url
+}
+
+output "frontend_repository_url" {
+  description = "Frontend ECR repository URL (without tag)"
+  value       = module.ecr.frontend_repository_url
+}
+
+####################################
+# ALB Outputs                       (Salah)
+####################################
+
+output "alb_dns_name" {
+  description = "ALB DNS name — public entry point (http://<alb_dns_name>)"
+  value       = module.alb.alb_dns_name
+}
+
+output "backend_target_group_arn" {
+  description = "Backend ALB target group ARN — pass to ecs-services module"
+  value       = module.alb.backend_target_group_arn
+}
+
+output "frontend_target_group_arn" {
+  description = "Frontend ALB target group ARN — pass to ecs-services module"
+  value       = module.alb.frontend_target_group_arn
+}
+
+####################################
+# RDS Outputs                       (Salah)
+####################################
+
+output "db_endpoint" {
+  description = "RDS hostname (address only). Build DATABASE_URL: postgresql://<user>:<pass>@<endpoint>:<port>/<db>"
+  value       = module.rds.db_endpoint
+}
+
+output "db_port" {
+  description = "RDS port (PostgreSQL: 5432)"
+  value       = module.rds.db_port
+}

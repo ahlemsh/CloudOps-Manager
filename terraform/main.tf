@@ -72,3 +72,52 @@ module "asg" {
   desired_capacity      = var.asg_desired_capacity
   tags                  = local.tags
 }
+
+####################################
+# Module 5: ECR Repositories        (Salah)
+####################################
+
+module "ecr" {
+  source = "./modules/ecr"
+
+  project_name = var.project_name
+  environment  = var.environment
+  tags         = local.tags
+}
+
+####################################
+# Module 6: Application Load Balancer  (Salah)
+####################################
+
+module "alb" {
+  source = "./modules/alb"
+
+  project_name      = var.project_name
+  environment       = var.environment
+  vpc_id            = module.network.vpc_id
+  public_subnet_ids = module.network.public_subnet_ids
+  alb_sg_id         = module.security.alb_security_group_id
+  backend_port      = var.backend_port
+  frontend_port     = var.frontend_port
+  tags              = local.tags
+}
+
+####################################
+# Module 7: RDS PostgreSQL           (Salah)
+####################################
+
+module "rds" {
+  source = "./modules/rds"
+
+  project_name         = var.project_name
+  environment          = var.environment
+  db_subnet_group_name = module.network.db_subnet_group_name
+  rds_sg_id            = module.security.rds_security_group_id
+  db_name              = var.db_name
+  db_username          = var.db_username
+  db_password          = var.db_password
+  instance_class       = var.rds_instance_class
+  allocated_storage    = var.rds_allocated_storage
+  multi_az             = var.rds_multi_az
+  tags                 = local.tags
+}
