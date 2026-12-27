@@ -5,16 +5,16 @@
 variable "aws_region" {
   description = "AWS Region"
   type        = string
-  default     = "ap-southeast-2"
+  default     = "us-east-1"
 }
 
 variable "aws_account_id" {
-  description = "AWS Account ID"
+  description = "637423360093"
   type        = string
 }
 
 variable "project_name" {
-  description = "Project name (prefix for all resources)"
+  description = "CloudOps Manager"
   type        = string
   default     = "cloudops"
 }
@@ -100,6 +100,26 @@ variable "frontend_task_memory" {
   description = "Frontend task memory (MB)"
   type        = number
   default     = 400
+}
+
+variable "backend_repository_url" {
+  description = "Backend ECR repository URL, without image tag"
+  type        = string
+}
+
+variable "frontend_repository_url" {
+  description = "Frontend ECR repository URL, without image tag"
+  type        = string
+}
+
+variable "backend_target_group_arn" {
+  description = "Backend ALB target group ARN"
+  type        = string
+}
+
+variable "frontend_target_group_arn" {
+  description = "Frontend ALB target group ARN"
+  type        = string
 }
 
 ####################################
