@@ -1,13 +1,16 @@
 # Script pour pusher les images Docker vers ECR
-# Usage: .\scripts\push-to-ecr.ps1 -AccountId 123456789012
+# Usage: .\scripts\push-to-ecr.ps1 [-AccountId 123456789012] [-Environment dev] [-ImageTag latest]
 
 param(
     [Parameter(Mandatory=$false)]
     [string]$AccountId,
-    
+
     [Parameter(Mandatory=$false)]
     [string]$Region = "us-east-1",
-    
+
+    [Parameter(Mandatory=$false)]
+    [string]$Environment = "dev",
+
     [Parameter(Mandatory=$false)]
     [string]$ImageTag = "latest"
 )
@@ -29,7 +32,9 @@ if (-not $AccountId) {
     }
 }
 
-$ECR_REGISTRY = "$AccountId.dkr.ecr.$Region.amazonaws.com"
+$ECR_REGISTRY   = "$AccountId.dkr.ecr.$Region.amazonaws.com"
+$BACKEND_REPO   = "cloudops-$Environment-backend"
+$FRONTEND_REPO  = "cloudops-$Environment-frontend"
 
 # Login ECR
 Write-Host "`n2️⃣ Logging into ECR..." -ForegroundColor Cyan
@@ -43,9 +48,10 @@ Write-Host "✅ Logged into ECR" -ForegroundColor Green
 
 # Build & Push Backend
 Write-Host "`n3️⃣ Building and pushing Backend..." -ForegroundColor Cyan
-Write-Host "   Image: $ECR_REGISTRY/cloudops-backend:$ImageTag" -ForegroundColor Gray
+Write-Host "   Image: $ECR_REGISTRY/${BACKEND_REPO}:$ImageTag" -ForegroundColor Gray
 
-docker build -t "$ECR_REGISTRY/cloudops-backend:$ImageTag" `
+docker build --platform linux/amd64 `
+    -t "$ECR_REGISTRY/${BACKEND_REPO}:$ImageTag" `
     -f apps/backend/Dockerfile `
     apps/backend
 
@@ -54,7 +60,7 @@ if ($LASTEXITCODE -ne 0) {
     exit 1
 }
 
-docker push "$ECR_REGISTRY/cloudops-backend:$ImageTag"
+docker push "$ECR_REGISTRY/${BACKEND_REPO}:$ImageTag"
 
 if ($LASTEXITCODE -ne 0) {
     Write-Host "❌ Backend push failed" -ForegroundColor Red
@@ -64,10 +70,12 @@ Write-Host "✅ Backend image pushed" -ForegroundColor Green
 
 # Build & Push Frontend
 Write-Host "`n4️⃣ Building and pushing Frontend..." -ForegroundColor Cyan
-Write-Host "   Image: $ECR_REGISTRY/cloudops-frontend:$ImageTag" -ForegroundColor Gray
+Write-Host "   Image: $ECR_REGISTRY/${FRONTEND_REPO}:$ImageTag" -ForegroundColor Gray
 
-docker build -t "$ECR_REGISTRY/cloudops-frontend:$ImageTag" `
-    --build-arg NEXT_PUBLIC_API_URL="http://localhost:3001" `
+docker build --platform linux/amd64 `
+    -t "$ECR_REGISTRY/${FRONTEND_REPO}:$ImageTag" `
+    --build-arg NEXT_PUBLIC_API_URL="/api/v1" `
+    --build-arg NEXTAUTH_URL="http://localhost:3000" `
     -f apps/frontend/Dockerfile `
     apps/frontend
 
@@ -76,7 +84,7 @@ if ($LASTEXITCODE -ne 0) {
     exit 1
 }
 
-docker push "$ECR_REGISTRY/cloudops-frontend:$ImageTag"
+docker push "$ECR_REGISTRY/${FRONTEND_REPO}:$ImageTag"
 
 if ($LASTEXITCODE -ne 0) {
     Write-Host "❌ Frontend push failed" -ForegroundColor Red
@@ -87,11 +95,11 @@ Write-Host "✅ Frontend image pushed" -ForegroundColor Green
 # Résumé
 Write-Host "`n✅ All images pushed successfully!" -ForegroundColor Green
 Write-Host "`n📦 Images in ECR:" -ForegroundColor Cyan
-Write-Host "   Backend:  $ECR_REGISTRY/cloudops-backend:$ImageTag" -ForegroundColor Gray
-Write-Host "   Frontend: $ECR_REGISTRY/cloudops-frontend:$ImageTag" -ForegroundColor Gray
+Write-Host "   Backend:  $ECR_REGISTRY/${BACKEND_REPO}:$ImageTag" -ForegroundColor Gray
+Write-Host "   Frontend: $ECR_REGISTRY/${FRONTEND_REPO}:$ImageTag" -ForegroundColor Gray
 
 Write-Host "`n💡 Next steps:" -ForegroundColor Cyan
-Write-Host "   1. ECS will automatically pull these images"
-Write-Host "   2. Wait ~5 minutes for tasks to start"
+Write-Host "   1. Run force-new-deployment for both ECS services"
+Write-Host "   2. Wait ~5 minutes for tasks to stabilize"
 Write-Host "   3. Check ECS console for task status"
-Write-Host "   4. Access application via ALB DNS"
+Write-Host "   4. Access the application via the CloudFront domain"

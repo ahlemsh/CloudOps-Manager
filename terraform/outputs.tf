@@ -115,3 +115,12 @@ output "db_port" {
   description = "RDS port (PostgreSQL: 5432)"
   value       = module.rds.db_port
 }
+
+####################################
+# CloudFront Outputs         
+####################################
+
+output "cloudfront_domain" {
+  description = "CloudFront distribution domain name — public entry point (https://<cloudfront_domain>)"
+  value       = module.cdn.domain_name
+}

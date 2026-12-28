@@ -96,6 +96,19 @@ module "ecs_services" {
   backend_task_memory  = var.backend_task_memory
   frontend_task_cpu    = var.frontend_task_cpu
   frontend_task_memory = var.frontend_task_memory
+
+  backend_environment = {
+    DATABASE_URL       = "postgresql://${urlencode(var.db_username)}:${urlencode(var.db_password)}@${module.rds.db_endpoint}:${module.rds.db_port}/${var.db_name}?sslmode=require"
+    JWT_SECRET         = var.jwt_secret
+    JWT_REFRESH_SECRET = var.jwt_refresh_secret
+  }
+  frontend_environment = {
+    NEXTAUTH_SECRET = var.nextauth_secret
+  }
+  frontend_url = "https://${module.cdn.domain_name}"
+  backend_url  = "https://${module.cdn.domain_name}/api/v1"
+
+  deployment_minimum_healthy_percent = 0
 }
 
 
@@ -148,3 +161,29 @@ module "rds" {
   tags                 = local.tags
 }
 
+####################################
+# Module 9: CDN (CloudFront)
+####################################
+
+module "cdn" {
+  source = "./modules/cdn"
+
+  alb_dns_name = module.alb.alb_dns_name
+  tags         = local.tags
+}
+
+####################################
+# CloudWatch Log Groups (ECS tasks fail to start without these)
+####################################
+
+resource "aws_cloudwatch_log_group" "backend" {
+  name              = "/ecs/cloudops-backend"
+  retention_in_days = 7
+  tags              = local.tags
+}
+
+resource "aws_cloudwatch_log_group" "frontend" {
+  name              = "/ecs/cloudops-frontend"
+  retention_in_days = 7
+  tags              = local.tags
+}

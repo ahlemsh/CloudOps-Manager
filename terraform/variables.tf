@@ -102,26 +102,6 @@ variable "frontend_task_memory" {
   default     = 400
 }
 
-variable "backend_repository_url" {
-  description = "Backend ECR repository URL, without image tag"
-  type        = string
-}
-
-variable "frontend_repository_url" {
-  description = "Frontend ECR repository URL, without image tag"
-  type        = string
-}
-
-variable "backend_target_group_arn" {
-  description = "Backend ALB target group ARN"
-  type        = string
-}
-
-variable "frontend_target_group_arn" {
-  description = "Frontend ALB target group ARN"
-  type        = string
-}
-
 ####################################
 # RDS Variables
 ####################################
@@ -205,15 +185,8 @@ variable "nextauth_secret" {
 ####################################
 # ECR Variables             
 ####################################
-
-variable "image_tag" {
-  description = <<-EOT
-    Docker image tag to deploy. No default — must be provided explicitly.
-    The CI pipeline sets this to the commit SHA (TF_VAR_image_tag).
-    Example: TF_VAR_image_tag=abc1234
-  EOT
-  type        = string
-}
+# image_tag supprimé : il était inutilisé et obligatoire.
+# Le tag est géré directement dans le workflow CI/CD (deploy.yml).
 
 ####################################
 # RDS Variables (additional)        

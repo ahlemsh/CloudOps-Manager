@@ -2,7 +2,7 @@
 # CloudOps Manager - ECR Repositories
 ####################################
 # Two private repositories: cloudops-backend and cloudops-frontend.
-# - Immutable tags: a pushed tag cannot be overwritten (CI pushes SHA tags).
+# - Mutable tags: :latest can be overwritten on every push (CI workflow).
 # - Scan on push: basic vulnerability scan on every image push.
 # - Lifecycle policy: keep the last var.max_image_count images by push date.
 # - force_delete = true: allows destroying non-empty repos (Learner Lab).
@@ -14,7 +14,7 @@ locals {
 
 resource "aws_ecr_repository" "backend" {
   name                 = "${local.name_prefix}-backend"
-  image_tag_mutability = "IMMUTABLE"
+  image_tag_mutability = "MUTABLE"
   force_delete         = true
 
   image_scanning_configuration {
@@ -53,7 +53,7 @@ resource "aws_ecr_lifecycle_policy" "backend" {
 
 resource "aws_ecr_repository" "frontend" {
   name                 = "${local.name_prefix}-frontend"
-  image_tag_mutability = "IMMUTABLE"
+  image_tag_mutability = "MUTABLE"
   force_delete         = true
 
   image_scanning_configuration {
