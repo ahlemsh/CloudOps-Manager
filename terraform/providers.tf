@@ -9,11 +9,8 @@ terraform {
   }
 }
 
+# Configure the AWS Provider
 provider "aws" {
-  region  = var.aws_region
+  region  = "us-east-1"
   profile = "default"
-
-  default_tags {
-    tags = var.common_tags
-  }
 }

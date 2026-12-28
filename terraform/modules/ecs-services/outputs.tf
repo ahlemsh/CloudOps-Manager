@@ -18,12 +18,12 @@ output "frontend_service_name" {
 
 output "backend_service_arn" {
   description = "Backend ECS service ARN"
-  value       = aws_ecs_service.backend.arn
+  value       = aws_ecs_service.backend.id
 }
 
 output "frontend_service_arn" {
   description = "Frontend ECS service ARN"
-  value       = aws_ecs_service.frontend.arn
+  value       = aws_ecs_service.frontend.id
 }
 
 output "backend_task_definition_arn" {

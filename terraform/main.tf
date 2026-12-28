@@ -48,9 +48,10 @@ module "security" {
 module "ecs_cluster" {
   source = "./modules/ecs-cluster"
 
-  project_name = var.project_name
-  environment  = var.environment
-  tags         = local.tags
+  project_name              = var.project_name
+  environment               = var.environment
+  enable_container_insights = false
+  tags                      = local.tags
 }
 
 ####################################
@@ -62,16 +63,16 @@ module "asg" {
 
   project_name          = var.project_name
   environment           = var.environment
-  tags                  = local.tags
   cluster_name          = module.ecs_cluster.cluster_name
   public_subnet_ids     = module.network.public_subnet_ids
   ecs_security_group_id = module.security.ecs_security_group_id
-
-  instance_type    = var.ecs_instance_type
-  min_size         = var.asg_min_size
-  max_size         = var.asg_max_size
-  desired_capacity = var.asg_desired_capacity
+  instance_type         = var.ecs_instance_type
+  min_size              = var.asg_min_size
+  max_size              = var.asg_max_size
+  desired_capacity      = var.asg_desired_capacity
+  tags                  = local.tags
 }
+
 
 ####################################
 # Module 5: ECS Services
@@ -86,14 +87,64 @@ module "ecs_services" {
   cluster_name           = module.ecs_cluster.cluster_name
   capacity_provider_name = module.asg.capacity_provider_name
 
-  backend_repository_url    = var.backend_repository_url
-  frontend_repository_url   = var.frontend_repository_url
-  backend_target_group_arn  = var.backend_target_group_arn
-  frontend_target_group_arn = var.frontend_target_group_arn
+  backend_repository_url    = module.ecr.backend_repository_url
+  frontend_repository_url   = module.ecr.frontend_repository_url
+  backend_target_group_arn  = module.alb.backend_target_group_arn
+  frontend_target_group_arn = module.alb.frontend_target_group_arn
 
   backend_task_cpu     = var.backend_task_cpu
   backend_task_memory  = var.backend_task_memory
   frontend_task_cpu    = var.frontend_task_cpu
   frontend_task_memory = var.frontend_task_memory
+}
+
+
+####################################
+# Module 6: ECR Repositories
+####################################
+
+module "ecr" {
+  source = "./modules/ecr"
+
+  project_name = var.project_name
+  environment  = var.environment
+  tags         = local.tags
+}
+
+####################################
+# Module 7: Application Load Balancer
+####################################
+
+module "alb" {
+  source = "./modules/alb"
+
+  project_name      = var.project_name
+  environment       = var.environment
+  vpc_id            = module.network.vpc_id
+  public_subnet_ids = module.network.public_subnet_ids
+  alb_sg_id         = module.security.alb_security_group_id
+  backend_port      = var.backend_port
+  frontend_port     = var.frontend_port
+  tags              = local.tags
+}
+
+####################################
+# Module 8: RDS PostgreSQL   
+####################################
+
+module "rds" {
+  source = "./modules/rds"
+
+  project_name         = var.project_name
+  environment          = var.environment
+  db_subnet_group_name = module.network.db_subnet_group_name
+  rds_sg_id            = module.security.rds_security_group_id
+  db_name              = var.db_name
+  db_username          = var.db_username
+  db_password          = var.db_password
+  instance_class       = var.rds_instance_class
+  allocated_storage    = var.rds_allocated_storage
+  multi_az             = var.rds_multi_az
+  tags                 = local.tags
 }
 

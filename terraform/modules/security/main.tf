@@ -43,17 +43,9 @@ resource "aws_security_group" "ecs_tasks" {
   vpc_id      = var.vpc_id
 
   ingress {
-    description     = "Backend port from ALB"
-    from_port       = 3001
-    to_port         = 3001
-    protocol        = "tcp"
-    security_groups = [aws_security_group.alb.id]
-  }
-
-  ingress {
-    description     = "Frontend port from ALB"
-    from_port       = 3000
-    to_port         = 3000
+    description     = "ECS bridge dynamic ports from ALB (hostPort = 0 assigns ephemeral ports 32768-65535)"
+    from_port       = 32768
+    to_port         = 65535
     protocol        = "tcp"
     security_groups = [aws_security_group.alb.id]
   }
