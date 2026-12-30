@@ -97,6 +97,9 @@ module "ecs_services" {
   frontend_task_cpu    = var.frontend_task_cpu
   frontend_task_memory = var.frontend_task_memory
 
+  backend_log_group_name  = module.monitoring.log_group_backend_name
+  frontend_log_group_name = module.monitoring.log_group_frontend_name
+
   backend_environment = {
     DATABASE_URL       = "postgresql://${urlencode(var.db_username)}:${urlencode(var.db_password)}@${module.rds.db_endpoint}:${module.rds.db_port}/${var.db_name}?sslmode=require"
     JWT_SECRET         = var.jwt_secret
@@ -173,17 +176,29 @@ module "cdn" {
 }
 
 ####################################
-# CloudWatch Log Groups (ECS tasks fail to start without these)
+# Module 10: Monitoring
 ####################################
 
-resource "aws_cloudwatch_log_group" "backend" {
-  name              = "/ecs/cloudops-backend"
-  retention_in_days = 7
-  tags              = local.tags
+moved {
+  from = aws_cloudwatch_log_group.backend
+  to   = module.monitoring.aws_cloudwatch_log_group.backend
 }
 
-resource "aws_cloudwatch_log_group" "frontend" {
-  name              = "/ecs/cloudops-frontend"
-  retention_in_days = 7
-  tags              = local.tags
+moved {
+  from = aws_cloudwatch_log_group.frontend
+  to   = module.monitoring.aws_cloudwatch_log_group.frontend
+}
+
+module "monitoring" {
+  source = "./modules/monitoring"
+
+  alert_email    = var.alert_email
+  asg_name       = module.asg.asg_name
+  alb_arn_suffix = split("loadbalancer/", module.alb.alb_arn)[1]
+  target_group_arn_suffixes = {
+    backend  = element(split(":", module.alb.backend_target_group_arn), 5)
+    frontend = element(split(":", module.alb.frontend_target_group_arn), 5)
+  }
+  db_identifier = module.rds.db_identifier
+  tags          = local.tags
 }

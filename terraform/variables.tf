@@ -183,6 +183,15 @@ variable "nextauth_secret" {
 }
 
 ####################################
+# Monitoring Variables
+####################################
+
+variable "alert_email" {
+  description = "Email address for SNS alarm notifications (CloudWatch → SNS → email)"
+  type        = string
+}
+
+####################################
 # ECR Variables             
 ####################################
 # image_tag supprimé : il était inutilisé et obligatoire.

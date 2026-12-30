@@ -58,6 +58,12 @@ db_username = "cloudops_admin"
 db_password = "VOTRE_MOT_DE_PASSE_SECURISE_ICI"  # Minimum 8 caractères
 
 ####################################
+# Monitoring
+####################################
+
+alert_email = "votre.email@exemple.com"
+
+####################################
 # Application Secrets
 ####################################
 
