@@ -4,7 +4,7 @@
 -- Utilisateur de démo (si pas déjà créé)
 INSERT INTO "User" (id, email, password, name, role, "createdAt", "updatedAt")
 VALUES 
-  ('demo-user-1', 'admin@cloudops.com', '$2b$10$YourHashedPasswordHere', 'Admin Demo', 'ADMIN', NOW(), NOW())
+  ('demo-user-1', 'wyssem.bouhamda@gmail.com', '$2b$10$YourHashedPasswordHere', 'Admin Demo', 'ADMIN', NOW(), NOW())
 ON CONFLICT (id) DO NOTHING;
 
 -- Projet 1 : E-commerce Platform

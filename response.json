@@ -1,0 +1,1 @@
+{"statusCode":200,"headers":{"Content-Type":"application/json","Access-Control-Allow-Origin":"*"},"body":"{\"message\":\"Report generated successfully\",\"fileName\":\"report-all-1798797298855.json\",\"reportUrl\":\"https://cloudops-dev-reports-637423360093.s3.amazonaws.com/report-all-1798797298855.json\"}"}
