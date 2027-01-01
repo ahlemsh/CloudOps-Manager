@@ -117,10 +117,34 @@ output "db_port" {
 }
 
 ####################################
-# CloudFront Outputs         
+# Lambda Outputs (Serverless) - COMMENTED OUT
 ####################################
 
-output "cloudfront_domain" {
-  description = "CloudFront distribution domain name — public entry point (https://<cloudfront_domain>)"
-  value       = module.cdn.domain_name
+# output "api_gateway_url" {
+#   description = "API Gateway URL for Lambda functions"
+#   value       = module.lambda.api_gateway_url
+# }
+# 
+# output "reports_bucket_name" {
+#   description = "S3 bucket for generated reports"
+#   value       = module.lambda.reports_bucket_name
+# }
+# 
+# output "lambda_function_name" {
+#   description = "Lambda function name for report generation"
+#   value       = module.lambda.lambda_function_name
+# }
+
+####################################
+# Application URLs
+####################################
+
+output "application_url" {
+  description = "Main application URL (ALB)"
+  value       = "http://${module.alb.alb_dns_name}"
+}
+
+output "api_url" {
+  description = "Backend API URL"
+  value       = "http://${module.alb.alb_dns_name}/api/v1"
 }

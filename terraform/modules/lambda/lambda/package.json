@@ -1,0 +1,9 @@
+﻿{
+  "name": "cloudops-lambda-reports",
+  "version": "1.0.0",
+  "description": "CloudOps Manager Report Generation",
+  "main": "index.js",
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.400.0"
+  }
+}

@@ -1,6 +1,6 @@
-####################################
+ 
 # CloudOps Manager - Main Terraform Configuration
-####################################
+ 
 
 locals {
   name_prefix = "${var.project_name}-${var.environment}"
@@ -14,9 +14,9 @@ locals {
   )
 }
 
-####################################
+ 
 # Module 1: Network
-####################################
+ 
 
 module "network" {
   source = "./modules/network"
@@ -28,9 +28,9 @@ module "network" {
   tags               = local.tags
 }
 
-####################################
+ 
 # Module 2: Security Groups
-####################################
+ 
 
 module "security" {
   source = "./modules/security"
@@ -41,9 +41,9 @@ module "security" {
   tags         = local.tags
 }
 
-####################################
+ 
 # Module 3: ECS Cluster
-####################################
+ 
 
 module "ecs_cluster" {
   source = "./modules/ecs-cluster"
@@ -54,9 +54,9 @@ module "ecs_cluster" {
   tags                      = local.tags
 }
 
-####################################
+ 
 # Module 4: ECS Auto Scaling Group
-####################################
+ 
 
 module "asg" {
   source = "./modules/asg"
@@ -74,9 +74,9 @@ module "asg" {
 }
 
 
-####################################
+ 
 # Module 5: ECS Services
-####################################
+ 
 
 module "ecs_services" {
   source = "./modules/ecs-services"
@@ -108,16 +108,16 @@ module "ecs_services" {
   frontend_environment = {
     NEXTAUTH_SECRET = var.nextauth_secret
   }
-  frontend_url = "https://${module.cdn.domain_name}"
-  backend_url  = "https://${module.cdn.domain_name}/api/v1"
+  frontend_url = "http://${module.alb.alb_dns_name}"
+  backend_url  = "http://${module.alb.alb_dns_name}/api/v1"
 
   deployment_minimum_healthy_percent = 0
 }
 
 
-####################################
+ 
 # Module 6: ECR Repositories
-####################################
+ 
 
 module "ecr" {
   source = "./modules/ecr"
@@ -127,9 +127,9 @@ module "ecr" {
   tags         = local.tags
 }
 
-####################################
+ 
 # Module 7: Application Load Balancer
-####################################
+ 
 
 module "alb" {
   source = "./modules/alb"
@@ -144,9 +144,9 @@ module "alb" {
   tags              = local.tags
 }
 
-####################################
+ 
 # Module 8: RDS PostgreSQL   
-####################################
+ 
 
 module "rds" {
   source = "./modules/rds"
@@ -165,19 +165,25 @@ module "rds" {
 }
 
 ####################################
-# Module 9: CDN (CloudFront)
+# Module 9: Lambda Functions (Serverless)
+# TEMPORAIREMENT COMMENTÉ - Problème avec Learner Lab S3 Object Lock API
 ####################################
 
-module "cdn" {
-  source = "./modules/cdn"
+# module "lambda" {
+#   source = "./modules/lambda"
+#
+#   project_name    = var.project_name
+#   environment     = var.environment
+#   aws_region      = var.aws_region
+#   lambda_role_arn = "arn:aws:iam::${var.aws_account_id}:role/LabRole"
+#   rds_endpoint    = module.rds.db_endpoint
+#   database_url    = "postgresql://${urlencode(var.db_username)}:${urlencode(var.db_password)}@${module.rds.db_endpoint}:${module.rds.db_port}/${var.db_name}?sslmode=require"
+#   tags            = local.tags
+# }
 
-  alb_dns_name = module.alb.alb_dns_name
-  tags         = local.tags
-}
-
-####################################
+ 
 # Module 10: Monitoring
-####################################
+ 
 
 moved {
   from = aws_cloudwatch_log_group.backend
