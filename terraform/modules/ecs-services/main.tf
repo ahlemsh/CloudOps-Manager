@@ -22,8 +22,9 @@ locals {
 
   backend_environment = merge(
     {
-      NODE_ENV = "production"
-      PORT     = tostring(var.backend_container_port)
+      NODE_ENV   = "production"
+      PORT       = tostring(var.backend_container_port)
+      AWS_REGION = "us-east-1"
     },
     var.frontend_url != "" ? { FRONTEND_URL = var.frontend_url } : {},
     var.backend_environment,

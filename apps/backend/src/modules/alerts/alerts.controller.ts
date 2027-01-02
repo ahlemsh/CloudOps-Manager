@@ -8,6 +8,8 @@ import {
   Param,
   Query,
   ParseUUIDPipe,
+  Headers,
+  UnauthorizedException,
 } from '@nestjs/common';
 import {
   ApiTags,
@@ -15,6 +17,7 @@ import {
   ApiOperation,
   ApiResponse,
   ApiParam,
+  ApiHeader,
 } from '@nestjs/swagger';
 import { AlertsService } from './alerts.service';
 import { CreateAlertRuleDto } from './dto/create-alert-rule.dto';
@@ -23,6 +26,7 @@ import { AcknowledgeAlertDto } from './dto/acknowledge-alert.dto';
 import { QueryAlertsDto } from './dto/query-alerts.dto';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { Public } from '../../common/decorators/public.decorator';
 import { RoleName } from '@prisma/client';
 
 @ApiTags('Alerts')
@@ -30,6 +34,26 @@ import { RoleName } from '@prisma/client';
 @Controller('alerts')
 export class AlertsController {
   constructor(private readonly alertsService: AlertsService) {}
+
+  /**
+   * Lambda report endpoint - Public with API Key authentication
+   */
+  @Get('report-data')
+  @Public()
+  @ApiOperation({ summary: 'Get alerts data for Lambda report generation (requires API Key)' })
+  @ApiHeader({ name: 'X-API-Key', required: true, description: 'API Key for Lambda authentication' })
+  @ApiResponse({ status: 200, description: 'Alerts data for reporting' })
+  @ApiResponse({ status: 401, description: 'Unauthorized - Invalid or missing API Key' })
+  async getReportData(@Headers('x-api-key') apiKey: string) {
+    const validApiKey = process.env.LAMBDA_API_KEY;
+    
+    if (!apiKey || !validApiKey || apiKey !== validApiKey) {
+      throw new UnauthorizedException('Invalid or missing API Key');
+    }
+
+    // Return triggered and acknowledged alerts
+    return this.alertsService.findAllAlerts({ status: 'TRIGGERED,ACKNOWLEDGED' } as any);
+  }
 
   @Post('rules')
   @Roles(RoleName.ADMIN, RoleName.DEVOPS)

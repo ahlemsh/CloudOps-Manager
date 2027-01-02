@@ -21,12 +21,10 @@ export class AwsCloudWatchService {
 
   constructor(private readonly configService: ConfigService) {
     const awsRegion = this.configService.get<string>('AWS_REGION', 'us-east-1');
-
     // No explicit credentials — the SDK resolves them automatically via the
     // standard credential chain: env vars → ECS task role → EC2 instance role.
     // On ECS the LabRole attached to the task is used transparently.
     this.cloudWatchClient = new CloudWatchClient({ region: awsRegion });
-
     this.logger.log(`CloudWatch client initialized for region: ${awsRegion}`);
   }
 

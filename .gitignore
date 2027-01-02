@@ -82,3 +82,8 @@ terraform.rc
 # ─── AWS Credentials ───────────────────────────────────────────────────────────
 credentials.env
 aws-credentials.sh
+
+# ─── Scripts with secrets (never commit) ───────────────────────────────────────
+scripts/populate-secrets.ps1
+scripts/*-secrets*.ps1
+scripts/*-credentials*.sh

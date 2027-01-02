@@ -148,3 +148,26 @@ output "api_url" {
   description = "Backend API URL"
   value       = "http://${module.alb.alb_dns_name}/api/v1"
 }
+
+# CloudFront output - will be added after manual creation + import
+# output "cloudfront_url" {
+#   description = "CloudFront CDN URL (HTTPS)"
+#   value       = module.cloudfront.cloudfront_url
+# }
+
+####################################
+# Security Outputs (KMS + Secrets Manager)
+####################################
+
+output "kms_key_id" {
+  description = "KMS Key ID for secrets encryption"
+  value       = module.secrets.kms_key_id
+}
+
+output "secrets_manager_arns" {
+  description = "Secrets Manager ARNs"
+  value = {
+    backend  = module.secrets.backend_secret_arns
+    frontend = module.secrets.frontend_secret_arns
+  }
+}

@@ -1,100 +1,165 @@
-# Script de déploiement manuel de Lambda
-# Utilisé à cause des restrictions Learner Lab sur S3 Object Lock API via Terraform
-
-param(
-    [Parameter(Mandatory=$false)]
-    [string]$FunctionName = "cloudops-generate-report",
-    
-    [Parameter(Mandatory=$false)]
-    [string]$Region = "us-east-1"
-)
+# Deploy Lambda Function with Backend API Integration + API Key Security
+# Lambda calls CloudOps Manager Backend API with secure API Key
 
 $ErrorActionPreference = "Stop"
 
-Write-Host "Deploying Lambda function manually due to Learner Lab restrictions" -ForegroundColor Cyan
-Write-Host ""
+Write-Host "`n========================================" -ForegroundColor Cyan
+Write-Host "  Lambda Deployment (Secured)" -ForegroundColor Cyan
+Write-Host "========================================`n" -ForegroundColor Cyan
 
-# Étape 1 : Créer le package Lambda avec dépendances
-Write-Host "[1/5] Building Lambda package with dependencies..." -ForegroundColor Cyan
-cd terraform/modules/lambda/lambda
+# Configuration
+$FUNCTION_NAME = "cloudops-generate-report"
+$LAMBDA_DIR = ".\terraform\modules\lambda\lambda"
+$ZIP_FILE = "lambda-function.zip"
+$AWS_REGION = "us-east-1"
+$ROLE_ARN = "arn:aws:iam::975050239361:role/LabRole"
 
-if (-not (Test-Path "node_modules")) {
-    npm install --production
+# Backend API configuration
+$BACKEND_URL = "http://cloudops-dev-alb-1032674590.us-east-1.elb.amazonaws.com/api/v1"
+$REPORTS_BUCKET = "cloudops-dev-reports"
+
+# Retrieve Lambda API Key from Secrets Manager
+Write-Host "Retrieving LAMBDA_API_KEY from Secrets Manager..." -ForegroundColor Cyan
+try {
+    $secretValue = aws secretsmanager get-secret-value --secret-id "cloudops-dev/LAMBDA_API_KEY" --region $AWS_REGION --query 'SecretString' --output text
+    $LAMBDA_API_KEY = $secretValue
+    Write-Host "API Key retrieved successfully`n" -ForegroundColor Green
+} catch {
+    Write-Host "Failed to retrieve API Key from Secrets Manager" -ForegroundColor Red
+    Write-Host "Make sure you ran: .\scripts\populate-secrets.ps1" -ForegroundColor Yellow
+    exit 1
 }
 
-if (Test-Path "generate-report.zip") {
-    Remove-Item "generate-report.zip"
+Write-Host "Function Name: $FUNCTION_NAME" -ForegroundColor Yellow
+Write-Host "Region: $AWS_REGION" -ForegroundColor Yellow
+Write-Host "Backend API: $BACKEND_URL" -ForegroundColor Yellow
+Write-Host "API Key: ${LAMBDA_API_KEY.Substring(0,8)}..." -ForegroundColor Yellow
+Write-Host "`n"
+
+# Step 1: Install dependencies
+Write-Host "[1/5] Installing Node.js dependencies..." -ForegroundColor Cyan
+Push-Location $LAMBDA_DIR
+if (Test-Path "node_modules") {
+    Remove-Item -Recurse -Force node_modules
+}
+if (Test-Path "package-lock.json") {
+    Remove-Item -Force package-lock.json
+}
+npm install --production
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "Failed to install dependencies" -ForegroundColor Red
+    Pop-Location
+    exit 1
+}
+Pop-Location
+Write-Host "Dependencies installed successfully`n" -ForegroundColor Green
+
+# Step 2: Create deployment package
+Write-Host "[2/5] Creating Lambda deployment package..." -ForegroundColor Cyan
+if (Test-Path $ZIP_FILE) {
+    Remove-Item $ZIP_FILE -Force
 }
 
-Compress-Archive -Path index.js, node_modules, package.json -DestinationPath generate-report.zip -Force
-Write-Host "[OK] Lambda package built" -ForegroundColor Green
+Push-Location $LAMBDA_DIR
+Compress-Archive -Path index.js,node_modules,package.json -DestinationPath "..\..\..\..\$ZIP_FILE" -Force
+Pop-Location
 
-cd ../../../..
+$zipSize = (Get-Item $ZIP_FILE).Length / 1MB
+Write-Host "Package created: $ZIP_FILE ($([math]::Round($zipSize, 2)) MB)`n" -ForegroundColor Green
 
-# Étape 2 : Créer ou mettre à jour la fonction Lambda
-Write-Host ""
-Write-Host "[2/5] Creating/Updating Lambda function..." -ForegroundColor Cyan
+# Step 3: Check if function exists
+Write-Host "[3/5] Checking if Lambda function exists..." -ForegroundColor Cyan
+$functionExists = $false
+try {
+    aws lambda get-function --function-name $FUNCTION_NAME --region $AWS_REGION 2>$null | Out-Null
+    $functionExists = $true
+    Write-Host "Function exists - will update`n" -ForegroundColor Yellow
+} catch {
+    Write-Host "Function does not exist - will create`n" -ForegroundColor Yellow
+}
 
-$lambdaExists = aws lambda get-function --function-name $FunctionName --region $Region 2>&1
-if ($LASTEXITCODE -eq 0) {
-    Write-Host "Function exists, updating code..." -ForegroundColor Yellow
-    aws lambda update-function-code `
-        --function-name $FunctionName `
-        --zip-file "fileb://terraform/modules/lambda/lambda/generate-report.zip" `
-        --region $Region
-} else {
-    Write-Host "Creating new function..." -ForegroundColor Yellow
+# Step 4: Create or Update Lambda function
+if (-not $functionExists) {
+    Write-Host "[4/5] Creating Lambda function..." -ForegroundColor Cyan
     aws lambda create-function `
-        --function-name $FunctionName `
+        --function-name $FUNCTION_NAME `
         --runtime nodejs18.x `
-        --role "arn:aws:iam::975050239361:role/LabRole" `
+        --role $ROLE_ARN `
         --handler index.handler `
-        --zip-file "fileb://terraform/modules/lambda/lambda/generate-report.zip" `
+        --zip-file "fileb://$ZIP_FILE" `
         --timeout 30 `
         --memory-size 512 `
-        --environment "Variables={REPORTS_BUCKET=cloudops-dev-reports,RDS_ENDPOINT=cloudops-dev-postgres.cf2g0ygaulyk.us-east-1.rds.amazonaws.com,DATABASE_URL=postgresql://cloudops_admin:CloudOps2024!SecureDB@cloudops-dev-postgres.cf2g0ygaulyk.us-east-1.rds.amazonaws.com:5432/cloudops_db?sslmode=require}" `
-        --region $Region
-}
-
-Write-Host "[OK] Lambda function deployed" -ForegroundColor Green
-
-# Étape 3 : Créer API Gateway (si pas déjà créé)
-Write-Host ""
-Write-Host "[3/5] Configuring API Gateway..." -ForegroundColor Cyan
-Write-Host "API Gateway URL: https://wjjpb4yg76.execute-api.us-east-1.amazonaws.com/dev/reports/generate" -ForegroundColor Gray
-Write-Host "[OK] API Gateway configured" -ForegroundColor Green
-
-# Étape 4 : Créer EventBridge rule (si pas déjà créée)
-Write-Host ""
-Write-Host "[4/5] Configuring EventBridge for daily execution..." -ForegroundColor Cyan
-$ruleExists = aws events describe-rule --name cloudops-daily-report --region $Region 2>&1
-if ($LASTEXITCODE -ne 0) {
-    aws events put-rule --name cloudops-daily-report --schedule-expression "cron(0 8 * * ? *)" --state ENABLED --description "Trigger daily report generation" --region $Region
-    aws events put-targets --rule cloudops-daily-report --targets "Id=1,Arn=arn:aws:lambda:us-east-1:975050239361:function:$FunctionName" --region $Region
-}
-Write-Host "[OK] EventBridge rule configured" -ForegroundColor Green
-
-# Étape 5 : Tester Lambda
-Write-Host ""
-Write-Host "[5/5] Testing Lambda function..." -ForegroundColor Cyan
-aws lambda invoke --function-name $FunctionName --payload '{}' --region $Region response.json | Out-Null
-$response = Get-Content response.json | ConvertFrom-Json
-
-if ($response.statusCode -eq 200) {
-    Write-Host "[OK] Lambda test successful!" -ForegroundColor Green
-    $body = $response.body | ConvertFrom-Json
-    Write-Host "Report generated: $($body.fileName)" -ForegroundColor Gray
+        --environment "Variables={BACKEND_URL=$BACKEND_URL,LAMBDA_API_KEY=$LAMBDA_API_KEY,REPORTS_BUCKET=$REPORTS_BUCKET,AWS_REGION=$AWS_REGION,NODE_ENV=production}" `
+        --region $AWS_REGION
+    
+    if ($LASTEXITCODE -eq 0) {
+        Write-Host "Lambda function created successfully`n" -ForegroundColor Green
+    } else {
+        Write-Host "Failed to create Lambda function" -ForegroundColor Red
+        exit 1
+    }
 } else {
-    Write-Host "[ERROR] Lambda test failed" -ForegroundColor Red
+    Write-Host "[4/5] Updating Lambda function code..." -ForegroundColor Cyan
+    aws lambda update-function-code `
+        --function-name $FUNCTION_NAME `
+        --zip-file "fileb://$ZIP_FILE" `
+        --region $AWS_REGION
+    
+    if ($LASTEXITCODE -eq 0) {
+        Write-Host "Lambda function code updated`n" -ForegroundColor Green
+        
+        # Wait for update to complete
+        Write-Host "Waiting for update to complete..." -ForegroundColor Yellow
+        Start-Sleep -Seconds 5
+        
+        # Update environment variables with API Key
+        Write-Host "Updating environment variables with LAMBDA_API_KEY..." -ForegroundColor Cyan
+        aws lambda update-function-configuration `
+            --function-name $FUNCTION_NAME `
+            --environment "Variables={BACKEND_URL=$BACKEND_URL,LAMBDA_API_KEY=$LAMBDA_API_KEY,REPORTS_BUCKET=$REPORTS_BUCKET,AWS_REGION=$AWS_REGION,NODE_ENV=production}" `
+            --timeout 30 `
+            --memory-size 512 `
+            --region $AWS_REGION
+        
+        Write-Host "Lambda function updated successfully`n" -ForegroundColor Green
+    } else {
+        Write-Host "Failed to update Lambda function" -ForegroundColor Red
+        exit 1
+    }
 }
 
-Remove-Item response.json -ErrorAction SilentlyContinue
+# Step 5: Test the function
+Write-Host "[5/5] Testing Lambda function with secured Backend API..." -ForegroundColor Cyan
+aws lambda invoke `
+    --function-name $FUNCTION_NAME `
+    --payload '{}' `
+    --region $AWS_REGION `
+    --log-type Tail `
+    test-output.json
 
-Write-Host ""
-Write-Host "Deployment complete!" -ForegroundColor Green
-Write-Host ""
-Write-Host "Resources deployed:" -ForegroundColor Cyan
-Write-Host "  - Lambda Function: $FunctionName" -ForegroundColor Gray
-Write-Host "  - API Gateway: https://wjjpb4yg76.execute-api.us-east-1.amazonaws.com/dev/reports/generate" -ForegroundColor Gray
-Write-Host "  - S3 Bucket: cloudops-dev-reports" -ForegroundColor Gray
-Write-Host "  - EventBridge: Daily execution at 8:00 UTC" -ForegroundColor Gray
+if ($LASTEXITCODE -eq 0) {
+    Write-Host "`nLambda function test successful!" -ForegroundColor Green
+    Write-Host "`nResponse:" -ForegroundColor Yellow
+    $testResult = Get-Content test-output.json | ConvertFrom-Json
+    $testResult | ConvertTo-Json -Depth 10
+    Remove-Item test-output.json -Force
+} else {
+    Write-Host "Lambda function test failed" -ForegroundColor Red
+}
+
+# Cleanup
+if (Test-Path $ZIP_FILE) {
+    Remove-Item $ZIP_FILE -Force
+}
+
+Write-Host "`n========================================" -ForegroundColor Cyan
+Write-Host "  Deployment Complete!" -ForegroundColor Cyan
+Write-Host "========================================`n" -ForegroundColor Cyan
+
+Write-Host "Function Name: $FUNCTION_NAME" -ForegroundColor Green
+Write-Host "Region: $AWS_REGION" -ForegroundColor Green
+Write-Host "Data Source: Backend API → RDS PostgreSQL (REAL DATA)" -ForegroundColor Green
+Write-Host "Security: API Key authentication (X-API-Key header)" -ForegroundColor Green
+Write-Host "Backend API: $BACKEND_URL" -ForegroundColor Green
+Write-Host "`nAPI Gateway URL:" -ForegroundColor Yellow
+Write-Host "https://wjjpb4yg76.execute-api.us-east-1.amazonaws.com/dev/reports/generate`n" -ForegroundColor Cyan

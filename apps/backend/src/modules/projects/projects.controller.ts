@@ -10,6 +10,8 @@ import {
   ParseUUIDPipe,
   HttpCode,
   HttpStatus,
+  Headers,
+  UnauthorizedException,
 } from '@nestjs/common';
 import {
   ApiTags,
@@ -17,6 +19,7 @@ import {
   ApiOperation,
   ApiResponse,
   ApiParam,
+  ApiHeader,
 } from '@nestjs/swagger';
 import { RoleName } from '@prisma/client';
 import { ProjectsService } from './projects.service';
@@ -28,12 +31,39 @@ import { CreateEnvironmentDto } from './dto/create-environment.dto';
 import { UpdateEnvironmentDto } from './dto/update-environment.dto';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { Public } from '../../common/decorators/public.decorator';
 
 @ApiTags('Projects')
 @ApiBearerAuth('access-token')
 @Controller('projects')
 export class ProjectsController {
   constructor(private readonly projectsService: ProjectsService) {}
+
+  /**
+   * Lambda report endpoint - Public with API Key authentication
+   */
+  @Get('report-data')
+  @Public()
+  @ApiOperation({ summary: 'Get projects data for Lambda report generation (requires API Key)' })
+  @ApiHeader({ name: 'X-API-Key', required: true, description: 'API Key for Lambda authentication' })
+  @ApiResponse({ status: 200, description: 'Projects data for reporting' })
+  @ApiResponse({ status: 401, description: 'Unauthorized - Invalid or missing API Key' })
+  async getReportData(@Headers('x-api-key') apiKey: string) {
+    const validApiKey = process.env.LAMBDA_API_KEY;
+    
+    if (!apiKey || !validApiKey || apiKey !== validApiKey) {
+      throw new UnauthorizedException('Invalid or missing API Key');
+    }
+
+    // Create a system user context for Lambda (ADMIN role to see all projects)
+    const systemUser = {
+      id: 'system',
+      role: { name: RoleName.ADMIN }
+    };
+
+    // Return active projects
+    return this.projectsService.findAll({ status: 'ACTIVE' } as any, systemUser as any);
+  }
 
   @Get()
   @ApiOperation({ summary: 'List projects (all authenticated roles; visibility rules apply)' })

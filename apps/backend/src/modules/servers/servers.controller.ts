@@ -10,6 +10,8 @@ import {
   ParseUUIDPipe,
   HttpCode,
   HttpStatus,
+  UnauthorizedException,
+  Headers,
 } from '@nestjs/common';
 import {
   ApiTags,
@@ -17,6 +19,7 @@ import {
   ApiOperation,
   ApiResponse,
   ApiParam,
+  ApiHeader,
 } from '@nestjs/swagger';
 import { RoleName } from '@prisma/client';
 import { ServersService } from './servers.service';
@@ -24,12 +27,34 @@ import { CreateServerDto } from './dto/create-server.dto';
 import { UpdateServerDto } from './dto/update-server.dto';
 import { QueryServersDto } from './dto/query-servers.dto';
 import { Roles } from '../../common/decorators/roles.decorator';
+import { Public } from '../../common/decorators/public.decorator';
 
 @ApiTags('Servers')
 @ApiBearerAuth('access-token')
 @Controller('servers')
 export class ServersController {
   constructor(private readonly serversService: ServersService) {}
+
+  /**
+   * Secured endpoint for Lambda report generation
+   * Requires X-API-Key header for authentication
+   */
+  @Get('report-data')
+  @Public()
+  @ApiOperation({ summary: 'Get servers data for Lambda report generation (requires API Key)' })
+  @ApiHeader({ name: 'X-API-Key', required: true, description: 'API Key for Lambda authentication' })
+  @ApiResponse({ status: 200, description: 'Servers data for reporting' })
+  @ApiResponse({ status: 401, description: 'Invalid or missing API Key' })
+  async getReportData(@Headers('x-api-key') apiKey: string) {
+    // Validate API Key from environment variable
+    const validApiKey = process.env.LAMBDA_API_KEY;
+    
+    if (!apiKey || !validApiKey || apiKey !== validApiKey) {
+      throw new UnauthorizedException('Invalid or missing API Key');
+    }
+    
+    return this.serversService.findAll({});
+  }
 
   @Get()
   @ApiOperation({ summary: 'Liste paginée des serveurs (tous les rôles authentifiés)' })
@@ -88,5 +113,23 @@ export class ServersController {
   @ApiResponse({ status: 404, description: 'Serveur introuvable' })
   remove(@Param('id', ParseUUIDPipe) id: string) {
     return this.serversService.remove(id);
+  }
+  /**`n   * Admin endpoint to link servers to EC2 instances
+   */
+  @Post('link-ec2')
+  @Public()
+  @ApiOperation({ summary: 'Link servers to EC2 instances (Admin, requires API Key)' })
+  @ApiHeader({ name: 'X-API-Key', required: true })
+  async linkEC2(@Headers('x-api-key') apiKey: string, @Body() body: { serverId: string; instanceId: string; region: string }[]) {
+    const validApiKey = process.env.LAMBDA_API_KEY;
+    if (!apiKey || !validApiKey || apiKey !== validApiKey) {
+      throw new UnauthorizedException('Invalid or missing API Key');
+    }
+    const results = [];
+    for (const link of body) {
+      await this.serversService.update(link.serverId, { cloudInstanceId: link.instanceId, cloudRegion: link.region });
+      results.push({ serverId: link.serverId, instanceId: link.instanceId });
+    }
+    return { message: 'Servers linked successfully', results };
   }
 }

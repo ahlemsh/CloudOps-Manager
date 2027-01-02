@@ -10,13 +10,13 @@ async function main(): Promise<void> {
   const SALT_ROUNDS = 12;
 
   const admin = await prisma.user.upsert({
-    where: { email: 'wyssem.bouhamda@gmail.com' },
+    where: { email: 'ahlemsheriff77@gmail.com' },
     update: {},
     create: {
-      email: 'wyssem.bouhamda@gmail.com',
+      email: 'ahlemsheriff77@gmail.com',
       password_hash: await bcrypt.hash('Admin1234!', SALT_ROUNDS),
-      first_name: 'Wyssem',
-      last_name: 'Bouhamda',
+      first_name: 'Ahlem',
+      last_name: 'Sheriff',
       role: RoleName.ADMIN,
       is_active: true,
     },

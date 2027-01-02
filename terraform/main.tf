@@ -75,7 +75,19 @@ module "asg" {
 
 
  
-# Module 5: ECS Services
+# Module 5: Secrets Manager + KMS (avant ECS)
+ 
+
+module "secrets" {
+  source = "./modules/secrets"
+
+  project_name = var.project_name
+  environment  = var.environment
+  tags         = local.tags
+}
+
+ 
+# Module 6: ECS Services
  
 
 module "ecs_services" {
@@ -100,18 +112,21 @@ module "ecs_services" {
   backend_log_group_name  = module.monitoring.log_group_backend_name
   frontend_log_group_name = module.monitoring.log_group_frontend_name
 
-  backend_environment = {
-    DATABASE_URL       = "postgresql://${urlencode(var.db_username)}:${urlencode(var.db_password)}@${module.rds.db_endpoint}:${module.rds.db_port}/${var.db_name}?sslmode=require"
-    JWT_SECRET         = var.jwt_secret
-    JWT_REFRESH_SECRET = var.jwt_refresh_secret
-  }
-  frontend_environment = {
-    NEXTAUTH_SECRET = var.nextauth_secret
-  }
+  # Use Secrets Manager instead of plaintext environment variables
+  backend_secrets = module.secrets.backend_secret_arns
+  frontend_secrets = module.secrets.frontend_secret_arns
+
+  # Note: For demo, we keep some non-sensitive values in environment
+  # In production, move all sensitive data to Secrets Manager
+  backend_environment = {}
+  frontend_environment = {}
+  
+  # Use ALB direct access (CloudFront will be added later)
   frontend_url = "http://${module.alb.alb_dns_name}"
   backend_url  = "http://${module.alb.alb_dns_name}/api/v1"
+  public_api_url = "http://${module.alb.alb_dns_name}/api"
 
-  deployment_minimum_healthy_percent = 0
+  deployment_minimum_healthy_percent = 0  # For demo with limited t3.micro capacity
 }
 
 
@@ -164,10 +179,10 @@ module "rds" {
   tags                 = local.tags
 }
 
-####################################
+   
 # Module 9: Lambda Functions (Serverless)
 # TEMPORAIREMENT COMMENTÉ - Problème avec Learner Lab S3 Object Lock API
-####################################
+   
 
 # module "lambda" {
 #   source = "./modules/lambda"
